@@ -4182,6 +4182,9 @@ if (!class_exists('SPBWC_Storelly_PB_Admin_Options')) {
         }
         public function spbwc_settings() {
             $storelly_pb_settings = get_option('spbwc_pb_settings');
+            if (!is_array($storelly_pb_settings)) {
+                $storelly_pb_settings = array();
+            }
             if (!isset($storelly_pb_settings['enable_cloud2print_api'])) {
                 $storelly_pb_settings['enable_cloud2print_api'] = 'yes';
             }
@@ -4508,7 +4511,6 @@ if (!class_exists('SPBWC_Storelly_PB_Admin_Options')) {
             // WooCommerce orders (all statuses)
             $total_orders = 0;
             if ( function_exists( 'wc_get_orders' ) ) {
-                $total_orders = (int) array_sum( (array) wc_get_order_statuses() );
                 $count_query = $wpdb->get_var( // phpcs:ignore WordPress.DB
                     "SELECT COUNT(ID) FROM {$wpdb->posts} WHERE post_type='shop_order' AND post_status != 'trash'"
                 );
