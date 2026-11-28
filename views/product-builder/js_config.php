@@ -42,7 +42,7 @@ if ( isset( $_GET['spbwc_view_folder'], $_GET['_wpnonce'] ) ) {
         if (
             '' !== $spbwc_view_candidate
             && $spbwc_view_candidate === basename( $spbwc_view_candidate )
-            && is_dir( SPBWC_PB_CUSTOMER_DIR . '/' . $spbwc_view_candidate )
+            && is_dir( SPBWC_PB_CUSTOMER_DIR . '/' . $spbwc_view_candidate ) // nosemgrep: php.lang.security.injection.tainted-filename.tainted-filename -- sanitize_file_name() + single path segment, nonce + capability checked.
         ) {
             // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Local template variable.
             $spbwc_view_folder = $spbwc_view_candidate;

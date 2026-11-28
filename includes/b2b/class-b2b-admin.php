@@ -87,23 +87,37 @@ if ( ! class_exists( 'SPBWC_B2B_Admin' ) ) {
                 wp_send_json_error( array( 'message' => esc_html__( 'Permission denied.', 'storelly-product-builder-for-woocommerce' ) ), 403 );
             }
             $term = isset( $_POST['term'] ) ? sanitize_text_field( wp_unslash( $_POST['term'] ) ) : '';
-            $q    = new WP_User_Query(
+            // Look the IDs up with a prepared LIKE (no WP_User_Query 'search'),
+            // skipping users already linked to a company, then load them.
+            global $wpdb;
+            $like = '%' . $wpdb->esc_like( $term ) . '%';
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- live admin picker search.
+            $ids   = $wpdb->get_col(
+                $wpdb->prepare(
+                    'SELECT u.ID FROM %i u
+                     LEFT JOIN %i m ON m.user_id = u.ID AND m.meta_key = %s
+                     WHERE m.umeta_id IS NULL
+                       AND ( u.user_login LIKE %s OR u.user_email LIKE %s OR u.user_nicename LIKE %s OR u.display_name LIKE %s )
+                     ORDER BY u.user_login ASC
+                     LIMIT 12',
+                    $wpdb->users,
+                    $wpdb->usermeta,
+                    SPBWC_Company::USER_COMPANY_ID,
+                    $like,
+                    $like,
+                    $like,
+                    $like
+                )
+            );
+            $users = empty( $ids ) ? array() : get_users(
                 array(
-                    'search'         => '*' . esc_attr( $term ) . '*',
-                    'search_columns' => array( 'user_login', 'user_email', 'user_nicename', 'display_name' ),
-                    'number'         => 12,
-                    'fields'         => array( 'ID', 'display_name', 'user_email' ),
-                    // Exclude users already linked to a company.
-                    'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
-                        array(
-                            'key'     => SPBWC_Company::USER_COMPANY_ID,
-                            'compare' => 'NOT EXISTS',
-                        ),
-                    ),
+                    'include' => array_map( 'absint', $ids ),
+                    'orderby' => 'include',
+                    'fields'  => array( 'ID', 'display_name', 'user_email' ),
                 )
             );
             $out = array();
-            foreach ( $q->get_results() as $u ) {
+            foreach ( $users as $u ) {
                 $out[] = array(
                     'id'    => (int) $u->ID,
                     'name'  => $u->display_name,

@@ -204,6 +204,7 @@ if (!class_exists('SPBWC_Storelly_Product_Builder_Frontend')) {
             // who created it in this WooCommerce session, or a store admin. Anyone else
             // saves into a fresh folder (a copy), so product templates and other buyers'
             // designs stay untouched.
+            // nosemgrep: php.lang.security.injection.tainted-filename.tainted-filename -- key validated against /^[A-Za-z0-9_-]{1,64}$/ above.
             if (file_exists(SPBWC_PB_CUSTOMER_DIR . '/' . $pcpb_item_pb_key) && !$can_manage_templates && !self::spbwc_visitor_owns_design($pcpb_item_pb_key)) {
                 $pcpb_item_pb_key = self::spbwc_new_design_key();
             }

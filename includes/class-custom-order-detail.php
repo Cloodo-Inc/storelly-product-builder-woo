@@ -224,7 +224,7 @@ if ( ! class_exists( 'SPBWC_Custom_Order_Detail' ) ) {
             header( 'Content-Type: application/zip' );
             header( 'Content-Disposition: attachment; filename="' . sanitize_file_name( $zip_name ) . '"' );
             header( 'Content-Length: ' . strlen( $data ) );
-            echo $data; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Raw binary zip stream.
+            echo $data; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Raw binary zip stream. nosemgrep: echoed-request -- binary zip download, not HTML
             exit;
         }
 

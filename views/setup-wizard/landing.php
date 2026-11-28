@@ -181,7 +181,7 @@ $spbwc_status_pill = static function ( $done ) {
 			<p>
 				<?php esc_html_e( 'Sample custom order is ready.', 'storelly-product-builder-for-woocommerce' ); ?>
 				<?php if ( $spbwc_co_sample_view && class_exists( 'SPBWC_Custom_Order_Detail' ) ) : ?>
-					<a href="<?php echo esc_url( SPBWC_Custom_Order_Detail::url( $spbwc_co_sample_view ) ); ?>"><?php esc_html_e( 'Open it in the Custom Order workspace →', 'storelly-product-builder-for-woocommerce' ); ?></a>
+					<a href="<?php echo esc_url( SPBWC_Custom_Order_Detail::url( $spbwc_co_sample_view ) ); /* nosemgrep: echoed-request -- escaped with esc_url() */ ?>"><?php esc_html_e( 'Open it in the Custom Order workspace →', 'storelly-product-builder-for-woocommerce' ); ?></a>
 				<?php endif; ?>
 			</p>
 		</div>

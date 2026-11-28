@@ -236,7 +236,7 @@ if (!class_exists('SPBWC_Storelly_PB_Admin_Options')) {
                 }
             }
             // flag stays 1 even when images is empty (export with no media is still valid)
-            echo wp_json_encode($result);
+            echo wp_json_encode($result); // nosemgrep: php.lang.security.injection.echoed-request.echoed-request -- JSON of absint IDs / esc_url() attachment URLs.
             wp_die();
         }
         public function spbwc_download_option_image() { 
@@ -270,7 +270,7 @@ if (!class_exists('SPBWC_Storelly_PB_Admin_Options')) {
                     $result['flag'] = 0;
                 }
             }
-            echo wp_json_encode($result);
+            echo wp_json_encode($result); // nosemgrep: php.lang.security.injection.echoed-request.echoed-request -- JSON of absint IDs / esc_url() attachment URLs.
             wp_die();
         }
         public function spbwc_tab_menu() {
@@ -943,12 +943,12 @@ if (!class_exists('SPBWC_Storelly_PB_Admin_Options')) {
                         echo '<nav class="spbwc-lp-breadcrumb" aria-label="' . esc_attr__( 'Breadcrumb', 'storelly-product-builder-for-woocommerce' ) . '">';
                         echo '<a href="' . esc_url( $spbwc_bc_list ) . '">' . esc_html__( 'Linked Products', 'storelly-product-builder-for-woocommerce' ) . '</a>';
                         echo '<span class="spbwc-lp-breadcrumb__sep" aria-hidden="true">&rsaquo;</span>';
-                        echo '<a href="' . esc_url( $spbwc_bc_back ) . '">' . esc_html( $spbwc_bc_title ) . '</a>';
+                        echo '<a href="' . esc_url( $spbwc_bc_back ) . '">' . esc_html( $spbwc_bc_title ) . '</a>'; // nosemgrep: echoed-request -- escaped with esc_url()
                         echo '<span class="spbwc-lp-breadcrumb__sep" aria-hidden="true">&rsaquo;</span>';
                         echo '<span class="spbwc-lp-breadcrumb__current">' . ( $id > 0
                             ? esc_html( sprintf( /* translators: %d: option id */ esc_html__( 'Option #%d', 'storelly-product-builder-for-woocommerce' ), $id ) )
                             : esc_html__( 'New option', 'storelly-product-builder-for-woocommerce' ) ) . '</span>';
-                        echo '<a class="spbwc-lp-breadcrumb__back" href="' . esc_url( $spbwc_bc_back ) . '"><span class="dashicons dashicons-arrow-left-alt2" aria-hidden="true"></span>' . esc_html__( 'Back to product', 'storelly-product-builder-for-woocommerce' ) . '</a>';
+                        echo '<a class="spbwc-lp-breadcrumb__back" href="' . esc_url( $spbwc_bc_back ) . '"><span class="dashicons dashicons-arrow-left-alt2" aria-hidden="true"></span>' . esc_html__( 'Back to product', 'storelly-product-builder-for-woocommerce' ) . '</a>'; // nosemgrep: echoed-request -- escaped with esc_url()
                         echo '</nav>';
                     }
                     include_once(SPBWC_PB_PLUGIN_DIR . 'views/options/edit-option.php');
@@ -2344,7 +2344,7 @@ if (!class_exists('SPBWC_Storelly_PB_Admin_Options')) {
                                         <tr>
                                             <td>
                                                 <?php if ( '' !== $spbwc_thumb ) : ?>
-                                                    <img class="spbwc-co-thumb" src="<?php echo esc_url( $spbwc_thumb ); ?>" alt="" loading="lazy" />
+                                                    <img class="spbwc-co-thumb" src="<?php echo esc_url( $spbwc_thumb ); /* nosemgrep: echoed-request -- escaped with esc_url() */ ?>" alt="" loading="lazy" />
                                                 <?php else : ?>
                                                     <span class="spbwc-co-thumb spbwc-co-thumb--empty"><span class="dashicons dashicons-format-image" aria-hidden="true"></span></span>
                                                 <?php endif; ?>
@@ -2377,10 +2377,10 @@ if (!class_exists('SPBWC_Storelly_PB_Admin_Options')) {
                                                 ?>
                                             </td>
                                             <td><?php echo esc_html( $customer_name ? $customer_name : __( 'Guest', 'storelly-product-builder-for-woocommerce' ) ); ?></td>
-                                            <td><?php echo wp_kses_post( $order->get_formatted_order_total() ); ?></td>
+                                            <td><?php echo wp_kses_post( $order->get_formatted_order_total() ); /* nosemgrep: echoed-request -- escaped with wp_kses_post() */ ?></td>
                                             <td>
                                                 <a class="spbwc-cta-btn spbwc-cta-btn--ghost spbwc-cta-btn--sm"
-                                                   href="<?php echo esc_url( SPBWC_Custom_Order_Detail::url( $order->get_id() ) ); ?>">
+                                                   href="<?php echo esc_url( SPBWC_Custom_Order_Detail::url( $order->get_id() ) ); /* nosemgrep: echoed-request -- escaped with esc_url() */ ?>">
                                                     <?php esc_html_e( 'View', 'storelly-product-builder-for-woocommerce' ); ?>
                                                     <span class="dashicons dashicons-arrow-right-alt2" aria-hidden="true"></span>
                                                 </a>
@@ -2426,7 +2426,7 @@ if (!class_exists('SPBWC_Storelly_PB_Admin_Options')) {
                     ?>
                     <div class="spbwc-admin-pagination">
                         <?php
-                        echo wp_kses_post(
+                        echo wp_kses_post( // nosemgrep: echoed-request -- escaped with wp_kses_post()
                             paginate_links(
                                 array(
                                     'base'      => add_query_arg(
@@ -4413,7 +4413,7 @@ if (!class_exists('SPBWC_Storelly_PB_Admin_Options')) {
                         $path           = SPBWC_PB_CUSTOMER_DIR . '/' . $folder;
                         if ($type_download == 'svg') {
                             $svg_path = $path . '/svg';
-                            if (!file_exists($svg_path)) {
+                            if (!file_exists($svg_path)) { // nosemgrep: php.lang.security.injection.tainted-filename.tainted-filename -- folder comes from order item meta written by the plugin, not from the request.
                                 $this->spbwc_convert_svg_embed($path);
                             }
                             $item_files = SPBWC_Storelly_IO::spbwc_get_list_files_by_type($svg_path, 'svg', 1);
@@ -4482,7 +4482,7 @@ if (!class_exists('SPBWC_Storelly_PB_Admin_Options')) {
                     }
                 }
             }
-            echo wp_json_encode($response);
+            echo wp_json_encode($response); // nosemgrep: php.lang.security.injection.echoed-request.echoed-request -- JSON built from server-side paths and escaped strings.
             wp_die();
         }
 
@@ -5255,7 +5255,7 @@ if (!class_exists('SPBWC_Storelly_PB_Admin_Options')) {
                 // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
                 $wpdb->query(
                     $wpdb->prepare(
-                        "UPDATE {$wpdb->prefix}storelly_product_builder_options SET published = %d WHERE id IN ($placeholders)", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+                        "UPDATE {$wpdb->prefix}storelly_product_builder_options SET published = %d WHERE id IN ($placeholders)", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $placeholders is a list of '%d' literals. nosemgrep: php.lang.security.injection.tainted-sql-string.tainted-sql-string, php.lang.security.injection.tainted-callable.tainted-callable
                         array_merge( array( $pub ), array_values( $ids ) )
                     )
                 );

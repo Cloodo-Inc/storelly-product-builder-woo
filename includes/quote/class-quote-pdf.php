@@ -121,7 +121,7 @@ if ( ! class_exists( 'SPBWC_Quote_PDF' ) ) {
             echo '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">';
             echo '<title>' . esc_html( get_post_meta( $quote_id, SPBWC_Quote::META_NUMBER, true ) ) . '</title>';
             echo '<style>' . self::print_css() . '</style></head><body>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static CSS string built by the plugin.
-            echo self::quote_html( $quote_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
+            echo self::quote_html( $quote_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts. nosemgrep: echoed-request -- quote_html() escapes every part
             echo '<div class="spbwc-qp-actions no-print"><button onclick="window.print()">' . esc_html__( 'Print / Save as PDF', 'storelly-product-builder-for-woocommerce' ) . '</button></div>';
             if ( $auto ) {
                 echo '<script>window.addEventListener("load",function(){setTimeout(function(){window.print();},300);});</script>';
