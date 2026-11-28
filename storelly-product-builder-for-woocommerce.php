@@ -59,6 +59,7 @@ define('SPBWC_PB_WIZARD_SLUG',              'storelly-product-builder-for-woocom
 // Load translations (bundled .mo files from /languages, plus WP.org language packs).
 add_action( 'init', 'spbwc_load_textdomain' );
 function spbwc_load_textdomain() {
+    // phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound -- the plugin ships its own .mo files in /languages (also sold outside WordPress.org), which language packs alone would not load.
     load_plugin_textdomain(
         'storelly-product-builder-for-woocommerce',
         false,

@@ -127,22 +127,21 @@ if ( ! class_exists( 'SPBWC_Email_Log' ) ) {
             $limit  = isset( $args['limit'] ) ? max( 1, min( 200, (int) $args['limit'] ) ) : 50;
             $offset = isset( $args['offset'] ) ? max( 0, (int) $args['offset'] ) : 0;
 
-            // Optional WHERE clause; every value (and the table name) is bound below.
-            $where  = '';
-            $params = array( $table );
-            if ( ! empty( $args['email_id'] ) ) {
-                $where   .= ' AND email_id = %s';
-                $params[] = sanitize_text_field( $args['email_id'] );
-            }
-            if ( ! empty( $args['status'] ) ) {
-                $where   .= ' AND status = %s';
-                $params[] = sanitize_text_field( $args['status'] );
-            }
-            $params[] = $limit;
-            $params[] = $offset;
+            $email_id = ! empty( $args['email_id'] ) ? sanitize_text_field( $args['email_id'] ) : '';
+            $status   = ! empty( $args['status'] ) ? sanitize_text_field( $args['status'] ) : '';
 
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- custom log table, live admin view; $where only holds literal placeholder fragments, whose values are in $params.
-            return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE 1=1{$where} ORDER BY id DESC LIMIT %d OFFSET %d", $params ), ARRAY_A );
+            // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom log table, live admin view.
+            if ( '' !== $email_id && '' !== $status ) {
+                $rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE email_id = %s AND status = %s ORDER BY id DESC LIMIT %d OFFSET %d', $table, $email_id, $status, $limit, $offset ), ARRAY_A );
+            } elseif ( '' !== $email_id ) {
+                $rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE email_id = %s ORDER BY id DESC LIMIT %d OFFSET %d', $table, $email_id, $limit, $offset ), ARRAY_A );
+            } elseif ( '' !== $status ) {
+                $rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE status = %s ORDER BY id DESC LIMIT %d OFFSET %d', $table, $status, $limit, $offset ), ARRAY_A );
+            } else {
+                $rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i ORDER BY id DESC LIMIT %d OFFSET %d', $table, $limit, $offset ), ARRAY_A );
+            }
+            // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            return $rows;
         }
 
         /** Total number of log rows. */

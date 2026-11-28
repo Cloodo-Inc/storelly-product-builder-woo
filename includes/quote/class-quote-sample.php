@@ -44,10 +44,8 @@ if ( ! class_exists( 'SPBWC_Quote_Sample' ) ) {
                     'post_status' => self::statuses(),
                     'fields'      => 'ids',
                     'numberposts' => -1,
-                    // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Admin-only sample lookup.
-                    'meta_key'    => self::META_FLAG,
-                    // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query
-                    'meta_value'  => '1',
+                    'meta_key'    => self::META_FLAG, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- admin-only sample lookup.
+                    'meta_value'  => '1', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- see above.
                 )
             );
         }

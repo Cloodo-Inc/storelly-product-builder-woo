@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- template is included from inside a method/function, so these are local variables, not globals (several are passed in by the caller).
 /**
  * v3 — Apply to products / categories section.
  *

@@ -163,7 +163,7 @@ class SPBWC_Global_Import_Controller {
             $this->log_line($run_id, $message);
         });
         $job['status'] = 'running';
-        @set_time_limit(0); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, Generic.PHP.DiscouragedFunctions -- long media/JSON downloads in a background worker.
+        @set_time_limit(0); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, Squiz.PHP.DiscouragedFunctions.Discouraged -- long media/JSON downloads in a background worker.
         wp_defer_term_counting(true);
         wp_defer_comment_counting(true);
         $start         = time();
@@ -697,7 +697,7 @@ class SPBWC_Global_Import_Controller {
         if (empty($row_ids)) {
             wp_send_json_error(__('No rows selected', 'storelly-product-builder-for-woocommerce'));
         }
-        @set_time_limit(0);
+        @set_time_limit(0); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, Squiz.PHP.DiscouragedFunctions.Discouraged -- best-effort lift of the time limit for a long import batch.
         wp_defer_term_counting(true);
         wp_defer_comment_counting(true);
         $batch = max(1, absint($_POST['batch'] ?? 20));
@@ -848,7 +848,7 @@ class SPBWC_Global_Import_Controller {
         if ('' === $run_id) {
             $run_id = 'reimport-' . $product_id . '-' . time();
         }
-        @set_time_limit(0); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, Generic.PHP.DiscouragedFunctions -- best-effort lift of the time limit for a long media/JSON re-download.
+        @set_time_limit(0); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, Squiz.PHP.DiscouragedFunctions.Discouraged -- best-effort lift of the time limit for a long media/JSON re-download.
         $this->adapter->set_logger(function ($message) use ($run_id) {
             $this->log_line($run_id, $message);
         });
@@ -1470,8 +1470,8 @@ class SPBWC_Global_Import_Controller {
         if (!$existing_id && $external_id) {
             $existing = get_posts(array(
                 'post_type' => 'product',
-                'meta_key' => '_spbwc_external_id',
-                'meta_value' => $external_id,
+                'meta_key' => '_spbwc_external_id', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- one-off dedupe lookup during an admin import.
+                'meta_value' => $external_id, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- see above.
                 'fields' => 'ids',
                 'posts_per_page' => 1
             ));

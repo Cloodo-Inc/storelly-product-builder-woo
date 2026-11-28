@@ -235,10 +235,8 @@ if ( ! class_exists( 'SPBWC_Quote_Import' ) ) {
                     'post_status' => self::quote_statuses(),
                     'fields'      => 'ids',
                     'numberposts' => 1,
-                    // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Dedupe lookup during import only.
-                    'meta_key'    => self::META_REF,
-                    // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query
-                    'meta_value'  => $ref,
+                    'meta_key'    => self::META_REF, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- dedupe lookup during import only.
+                    'meta_value'  => $ref, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- see above.
                 )
             );
             return ! empty( $found );

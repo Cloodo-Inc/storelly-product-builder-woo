@@ -1,5 +1,6 @@
 <?php if (!defined('ABSPATH')) exit; ?>
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- template is included from inside a method/function, so these are local variables, not globals (several are passed in by the caller).
 $link = add_query_arg(array(
     'paged'    => isset($_GET['paged']) ? sanitize_text_field( wp_unslash( $_GET['paged'] ) ) : 1 // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin query arg used to build navigation link.
 ), admin_url('admin.php?page=' . SPBWC_PB_BUILDER_SLUG));

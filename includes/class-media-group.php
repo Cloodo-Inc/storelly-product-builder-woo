@@ -234,7 +234,7 @@ if (!class_exists('SPBWC_Media_Group')) {
                 'field'    => 'slug',
                 'terms'    => array($slug),
             );
-            $args['tax_query'] = $tax_query;
+            $args['tax_query'] = $tax_query; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- media-library filter by the plugin's own taxonomy, admin only.
             return $args;
         }
 
