@@ -225,6 +225,7 @@ if ( ! class_exists( 'SPBWC_Woo_Seed_Controller' ) ) {
 		//  AJAX endpoints
 		// ────────────────────────────────────────────────────────────────────
 
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- every AJAX endpoint below calls guard() first, which checks capability and verifies the nonce.
 		public function ajax_scan() {
 			$this->guard();
 			$scanner = new SPBWC_Woo_Seed_Scanner();
@@ -240,7 +241,7 @@ if ( ! class_exists( 'SPBWC_Woo_Seed_Controller' ) ) {
 			$this->guard();
 
 			$job_id   = isset( $_POST['job_id'] ) ? sanitize_text_field( wp_unslash( $_POST['job_id'] ) ) : '';
-			$rules_in = isset( $_POST['rules'] )  ? wp_unslash( $_POST['rules'] )  : array();
+			$rules_in = isset( $_POST['rules'] )  ? wp_unslash( $_POST['rules'] )  : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nested array, sanitized field by field in sanitize_rules().
 			$rules    = $this->sanitize_rules( is_array( $rules_in ) ? $rules_in : array() );
 
 			$state = $job_id ? $this->load_job( $job_id ) : null;
@@ -287,6 +288,7 @@ if ( ! class_exists( 'SPBWC_Woo_Seed_Controller' ) ) {
 			$result = $this->undo_job( $job_id );
 			wp_send_json_success( $result );
 		}
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 
 		// ────────────────────────────────────────────────────────────────────
 		//  Guards + sanitization

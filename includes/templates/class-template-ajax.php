@@ -80,7 +80,7 @@ if ( ! class_exists( 'SPBWC_Template_Ajax' ) ) {
 			$scope_raw = isset( $_POST['scope_ids'] ) ? (array) wp_unslash( $_POST['scope_ids'] ) : array();
 			$scope_ids = array_map( 'absint', $scope_raw );
 			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in verify_request() called above.
-			$force = isset( $_POST['force'] ) && '1' === (string) wp_unslash( $_POST['force'] );
+			$force = isset( $_POST['force'] ) && '1' === sanitize_text_field( wp_unslash( $_POST['force'] ) );
 
 			$result = SPBWC_Template_Applier::instance()->apply( $slug, $apply_for, $scope_ids, $custom_title, $force );
 

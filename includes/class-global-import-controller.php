@@ -62,15 +62,15 @@ class SPBWC_Global_Import_Controller {
                 'message' => __('Background processing is unavailable on this site.', 'storelly-product-builder-for-woocommerce'),
             ));
         }
-        $import_id = sanitize_text_field($_POST['import_id'] ?? '');
+        $import_id = sanitize_text_field(wp_unslash($_POST['import_id'] ?? ''));
         if ('' === $import_id) {
             $import_id = $this->demo_session_id();
         }
-        $run_id = preg_replace('/[^A-Za-z0-9_\-]/', '', (string) ($_POST['run_id'] ?? ''));
+        $run_id = preg_replace('/[^A-Za-z0-9_\-]/', '', sanitize_text_field(wp_unslash($_POST['run_id'] ?? '')));
         if ('' === $run_id) {
             $run_id = 'bg-' . time() . '-' . wp_generate_password(6, false, false);
         }
-        $row_ids_raw = isset($_POST['row_ids']) ? wp_unslash($_POST['row_ids']) : array();
+        $row_ids_raw = isset($_POST['row_ids']) ? wp_unslash($_POST['row_ids']) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- array or CSV string, each element is sanitized with sanitize_text_field() below.
         if (is_array($row_ids_raw)) {
             $row_ids = array_map('sanitize_text_field', $row_ids_raw);
         } elseif (is_string($row_ids_raw) && '' !== $row_ids_raw) {
@@ -231,9 +231,9 @@ class SPBWC_Global_Import_Controller {
         if (!current_user_can('manage_woocommerce')) {
             wp_send_json_error(__('Permission denied', 'storelly-product-builder-for-woocommerce'), 403);
         }
-        $run_id = preg_replace('/[^A-Za-z0-9_\-]/', '', (string) ($_POST['run_id'] ?? ''));
+        $run_id = preg_replace('/[^A-Za-z0-9_\-]/', '', sanitize_text_field(wp_unslash($_POST['run_id'] ?? '')));
         if ('' === $run_id) {
-            $import_id = sanitize_text_field($_POST['import_id'] ?? '');
+            $import_id = sanitize_text_field(wp_unslash($_POST['import_id'] ?? ''));
             if ('' === $import_id) {
                 $import_id = $this->demo_session_id();
             }
@@ -348,7 +348,7 @@ class SPBWC_Global_Import_Controller {
             wp_send_json_error(__('No file uploaded', 'storelly-product-builder-for-woocommerce'));
         }
         $this->ensure_dirs();
-        $file = $_FILES['file'];
+        $file = $_FILES['file']; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- upload array goes straight to wp_handle_upload(), which validates it; the extension is allow-listed below.
         $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
         $allowed = array('csv', 'json', 'xlsx');
         if (!in_array($ext, $allowed, true)) {
@@ -428,7 +428,7 @@ class SPBWC_Global_Import_Controller {
         if (!current_user_can('manage_woocommerce')) {
             wp_send_json_error(__('Permission denied', 'storelly-product-builder-for-woocommerce'), 403);
         }
-        $import_id = sanitize_text_field($_POST['import_id'] ?? '');
+        $import_id = sanitize_text_field(wp_unslash($_POST['import_id'] ?? ''));
         if ($import_id === '') {
             $import_id = $this->demo_session_id();
         }
@@ -442,14 +442,14 @@ class SPBWC_Global_Import_Controller {
         }
         $page = max(1, absint($_POST['page'] ?? 1));
         $per_page = max(1, absint($_POST['per_page'] ?? 12));
-        $search = sanitize_text_field($_POST['search'] ?? '');
-        $category = sanitize_text_field($_POST['category'] ?? '');
-        $stock = sanitize_text_field($_POST['stock'] ?? '');
+        $search = sanitize_text_field(wp_unslash($_POST['search'] ?? ''));
+        $category = sanitize_text_field(wp_unslash($_POST['category'] ?? ''));
+        $stock = sanitize_text_field(wp_unslash($_POST['stock'] ?? ''));
         $price_min = isset($_POST['price_min']) ? floatval($_POST['price_min']) : null;
         $price_max = isset($_POST['price_max']) ? floatval($_POST['price_max']) : null;
-        $sort_by = sanitize_text_field($_POST['sort_by'] ?? 'name');
-        $sort_dir = sanitize_text_field($_POST['sort_dir'] ?? 'asc');
-        $import_state = sanitize_text_field($_POST['import_state'] ?? '');
+        $sort_by = sanitize_text_field(wp_unslash($_POST['sort_by'] ?? 'name'));
+        $sort_dir = sanitize_text_field(wp_unslash($_POST['sort_dir'] ?? 'asc'));
+        $import_state = sanitize_text_field(wp_unslash($_POST['import_state'] ?? ''));
         $rows = $this->get_filtered_rows(
             $session['session_path'],
             $search,
@@ -594,7 +594,7 @@ class SPBWC_Global_Import_Controller {
         if (!current_user_can('manage_woocommerce')) {
             wp_send_json_error(__('Permission denied', 'storelly-product-builder-for-woocommerce'), 403);
         }
-        $import_id = sanitize_text_field($_POST['import_id'] ?? '');
+        $import_id = sanitize_text_field(wp_unslash($_POST['import_id'] ?? ''));
         if ($import_id === '') {
             $import_id = $this->demo_session_id();
         }
@@ -606,12 +606,12 @@ class SPBWC_Global_Import_Controller {
         if (!$session) {
             wp_send_json_error(__('Session not found', 'storelly-product-builder-for-woocommerce'));
         }
-        $search = sanitize_text_field($_POST['search'] ?? '');
-        $category = sanitize_text_field($_POST['category'] ?? '');
-        $stock = sanitize_text_field($_POST['stock'] ?? '');
+        $search = sanitize_text_field(wp_unslash($_POST['search'] ?? ''));
+        $category = sanitize_text_field(wp_unslash($_POST['category'] ?? ''));
+        $stock = sanitize_text_field(wp_unslash($_POST['stock'] ?? ''));
         $price_min = isset($_POST['price_min']) ? floatval($_POST['price_min']) : null;
         $price_max = isset($_POST['price_max']) ? floatval($_POST['price_max']) : null;
-        $import_state = sanitize_text_field($_POST['import_state'] ?? '');
+        $import_state = sanitize_text_field(wp_unslash($_POST['import_state'] ?? ''));
         $rows = $this->get_filtered_rows(
             $session['session_path'],
             $search,
@@ -664,18 +664,18 @@ class SPBWC_Global_Import_Controller {
         if (!current_user_can('manage_woocommerce')) {
             wp_send_json_error(__('Permission denied', 'storelly-product-builder-for-woocommerce'), 403);
         }
-        $import_id = sanitize_text_field($_POST['import_id'] ?? '');
+        $import_id = sanitize_text_field(wp_unslash($_POST['import_id'] ?? ''));
         if ($import_id === '') {
             $import_id = $this->demo_session_id();
         }
-        $run_id = sanitize_text_field($_POST['run_id'] ?? '');
+        $run_id = sanitize_text_field(wp_unslash($_POST['run_id'] ?? ''));
         $job_id = '' !== $run_id ? $run_id : $import_id;
 
         $this->adapter->set_logger(function($message) use ($job_id) {
             $this->log_line($job_id, $message);
         });
 
-        $row_ids_raw = isset($_POST['row_ids']) ? wp_unslash($_POST['row_ids']) : array();
+        $row_ids_raw = isset($_POST['row_ids']) ? wp_unslash($_POST['row_ids']) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- array or CSV string, each element is sanitized with sanitize_text_field() below.
 
         if (is_array($row_ids_raw)) {
             $row_ids = array_map('sanitize_text_field', $row_ids_raw);
@@ -788,7 +788,8 @@ class SPBWC_Global_Import_Controller {
             $file['download_url'] = add_query_arg(array(
                 'page' => 'storelly-product-builder-for-woocommerce-options/global-import',
                 'spbwc_export_action' => 'download',
-                'filename' => $file['filename']
+                'filename' => $file['filename'],
+                '_wpnonce' => wp_create_nonce('spbwc_export_file')
             ), admin_url('admin.php'));
             return $file;
         }, $files);
@@ -800,7 +801,7 @@ class SPBWC_Global_Import_Controller {
         if (!current_user_can('manage_woocommerce')) {
             wp_send_json_error(__('Permission denied', 'storelly-product-builder-for-woocommerce'), 403);
         }
-        $filename = sanitize_file_name($_POST['filename'] ?? '');
+        $filename = sanitize_file_name(wp_unslash($_POST['filename'] ?? ''));
         $global_import = SPBWC_Global_Import::instance();
         $deleted = $global_import->delete_export_file($filename);
         wp_send_json_success(array('deleted' => $deleted));
@@ -811,8 +812,8 @@ class SPBWC_Global_Import_Controller {
         if (!current_user_can('manage_woocommerce')) {
             wp_send_json_error(__('Permission denied', 'storelly-product-builder-for-woocommerce'), 403);
         }
-        $import_id = sanitize_text_field($_POST['import_id'] ?? '');
-        $run_id = sanitize_text_field($_POST['run_id'] ?? '');
+        $import_id = sanitize_text_field(wp_unslash($_POST['import_id'] ?? ''));
+        $run_id = sanitize_text_field(wp_unslash($_POST['run_id'] ?? ''));
         $offset = max(0, absint($_POST['offset'] ?? 0));
         $log_id = '' !== $run_id ? $run_id : $import_id;
         $log_path = $this->log_dir() . $log_id . '.log';
@@ -843,7 +844,7 @@ class SPBWC_Global_Import_Controller {
         if (!is_array($source) || empty($source['settings'])) {
             wp_send_json_error(__('No import source recorded for this product — cannot re-import.', 'storelly-product-builder-for-woocommerce'));
         }
-        $run_id = preg_replace('/[^A-Za-z0-9_\-]/', '', (string) ($_POST['run_id'] ?? ''));
+        $run_id = preg_replace('/[^A-Za-z0-9_\-]/', '', sanitize_text_field(wp_unslash($_POST['run_id'] ?? '')));
         if ('' === $run_id) {
             $run_id = 'reimport-' . $product_id . '-' . time();
         }

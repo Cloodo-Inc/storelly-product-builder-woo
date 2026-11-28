@@ -55,7 +55,7 @@ if ( ! class_exists( 'SPBWC_Cloud_Connect' ) ) {
 
 		public static function ajax_link_manual() {
 			self::guard();
-			$store_id = isset( $_POST['store_id'] ) ? sanitize_text_field( wp_unslash( $_POST['store_id'] ) ) : '';
+			$store_id = isset( $_POST['store_id'] ) ? sanitize_text_field( wp_unslash( $_POST['store_id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- guard() checks capability and verifies the nonce.
 			$result   = self::link_manual( $store_id );
 			if ( is_wp_error( $result ) ) {
 				wp_send_json_error( array( 'message' => $result->get_error_message() ) );

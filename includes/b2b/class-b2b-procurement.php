@@ -143,11 +143,11 @@ if ( ! class_exists( 'SPBWC_B2B_Procurement' ) ) {
         /* ── Action dispatch ──────────────────────────────────────── */
 
         public static function handle_actions() {
-            if ( isset( $_GET['spbwc_submit_approval'] ) ) {
+            if ( isset( $_GET['spbwc_submit_approval'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- dispatch on parameter presence only; the handler verifies its nonce/token before acting.
                 self::handle_submit();
                 return;
             }
-            if ( isset( $_POST['spbwc_proc_decision'] ) ) {
+            if ( isset( $_POST['spbwc_proc_decision'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- dispatch on parameter presence only; each handler verifies its own nonce and capability.
                 self::handle_decision();
             }
         }

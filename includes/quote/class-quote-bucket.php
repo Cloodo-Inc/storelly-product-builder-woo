@@ -165,6 +165,7 @@ if ( ! class_exists( 'SPBWC_Quote_Bucket' ) ) {
             }
         }
 
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- the bucket AJAX endpoints below call verify() first (nonce 'spbwc_bucket_action'); the bucket lives in the visitor's own session.
         public function ajax_add() {
             $this->verify();
             $pid = isset( $_POST['product_id'] ) ? absint( wp_unslash( $_POST['product_id'] ) ) : 0;
@@ -234,6 +235,7 @@ if ( ! class_exists( 'SPBWC_Quote_Bucket' ) ) {
             }
             wp_send_json_success( array( 'results' => $out ) );
         }
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
 
         public function ajax_submit() {
             $this->verify();

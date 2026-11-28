@@ -89,7 +89,7 @@ if ( ! class_exists( 'SPBWC_Cloud_Activation' ) ) {
 				rtrim( SPBWC_API_URL, '/' ) . '/connect'
 			);
 
-			wp_redirect( $connect ); // external, user-initiated.
+			wp_redirect( $connect ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- intentional redirect to the external Storelly connect page (SPBWC_API_URL), user-initiated.
 			exit;
 		}
 
@@ -100,13 +100,14 @@ if ( ! class_exists( 'SPBWC_Cloud_Activation' ) ) {
 			if ( ! is_admin() || ! current_user_can( 'manage_options' ) ) {
 				return;
 			}
-			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- state token below is the CSRF check; nonce-equivalent.
+			// phpcs:disable WordPress.Security.NonceVerification.Recommended -- the single-use state token below is the CSRF check (nonce-equivalent).
 			if ( empty( $_GET['spbwc_activation_token'] ) || empty( $_GET['state'] ) ) {
 				return;
 			}
 
 			$token = sanitize_text_field( wp_unslash( $_GET['spbwc_activation_token'] ) );
 			$state = sanitize_text_field( wp_unslash( $_GET['state'] ) );
+			// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
 			$stored = get_transient( self::STATE_TRANSIENT );
 			delete_transient( self::STATE_TRANSIENT ); // single use, whatever the outcome

@@ -177,7 +177,7 @@ if ( ! class_exists( 'SPBWC_Custom_Order_Detail' ) ) {
 
         /** Stream a zip of every design file in the order (OD-R2: all files). */
         protected static function handle_download_all() {
-            $order_id = absint( wp_unslash( $_GET['spbwc_co_dlall'] ) );
+            $order_id = isset( $_GET['spbwc_co_dlall'] ) ? absint( wp_unslash( $_GET['spbwc_co_dlall'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- nonce verified on the next lines before anything is streamed.
             $nonce    = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : '';
             if ( ! $order_id || ! $nonce || ! wp_verify_nonce( $nonce, 'spbwc_co_dlall_' . $order_id ) ) {
                 return;

@@ -288,11 +288,11 @@ if ( ! class_exists( 'SPBWC_B2B_Admin' ) ) {
                     break;
                 case 'save':
                     $seats     = isset( $_POST['seats'] ) ? absint( wp_unslash( $_POST['seats'] ) ) : SPBWC_Company::default_seats();
-                    $threshold = isset( $_POST['approval_threshold'] ) ? (float) wp_unslash( $_POST['approval_threshold'] ) : 0;
+                    $threshold = isset( $_POST['approval_threshold'] ) ? (float) sanitize_text_field( wp_unslash( $_POST['approval_threshold'] ) ) : 0;
                     $terms     = isset( $_POST['payment_terms'] ) ? sanitize_key( wp_unslash( $_POST['payment_terms'] ) ) : 'prepaid';
                     $terms_cst = isset( $_POST['payment_terms_custom'] ) ? sanitize_text_field( wp_unslash( $_POST['payment_terms_custom'] ) ) : '';
-                    $climit    = isset( $_POST['credit_limit'] ) ? max( 0, (float) wp_unslash( $_POST['credit_limit'] ) ) : 0;
-                    $rebate    = isset( $_POST['rebate_pct'] ) ? min( 100, max( 0, (float) wp_unslash( $_POST['rebate_pct'] ) ) ) : 0;
+                    $climit    = isset( $_POST['credit_limit'] ) ? max( 0, (float) sanitize_text_field( wp_unslash( $_POST['credit_limit'] ) ) ) : 0;
+                    $rebate    = isset( $_POST['rebate_pct'] ) ? min( 100, max( 0, (float) sanitize_text_field( wp_unslash( $_POST['rebate_pct'] ) ) ) ) : 0;
                     $tier      = isset( $_POST['tier'] ) ? sanitize_key( wp_unslash( $_POST['tier'] ) ) : '';
 
                     // Snapshot old values so we can record exactly what changed.
@@ -364,7 +364,7 @@ if ( ! class_exists( 'SPBWC_B2B_Admin' ) ) {
                 case 'bind_price':
                     $pid   = isset( $_POST['product_id'] ) ? absint( wp_unslash( $_POST['product_id'] ) ) : 0;
                     $ptype = isset( $_POST['override_type'] ) ? sanitize_key( wp_unslash( $_POST['override_type'] ) ) : 'pct';
-                    $pval  = isset( $_POST['value'] ) ? (float) wp_unslash( $_POST['value'] ) : 0;
+                    $pval  = isset( $_POST['value'] ) ? (float) sanitize_text_field( wp_unslash( $_POST['value'] ) ) : 0;
                     $pmin  = isset( $_POST['min_qty'] ) ? absint( wp_unslash( $_POST['min_qty'] ) ) : 0;
                     $puntil = isset( $_POST['valid_until'] ) ? sanitize_text_field( wp_unslash( $_POST['valid_until'] ) ) : '';
                     if ( $pid && wc_get_product( $pid ) && class_exists( 'SPBWC_B2B_Price_Rules' ) ) {
@@ -404,7 +404,7 @@ if ( ! class_exists( 'SPBWC_B2B_Admin' ) ) {
                 case 'credit_topup':
                 case 'credit_payment':
                 case 'credit_adjust':
-                    $amount = isset( $_POST['amount'] ) ? (float) wp_unslash( $_POST['amount'] ) : 0;
+                    $amount = isset( $_POST['amount'] ) ? (float) sanitize_text_field( wp_unslash( $_POST['amount'] ) ) : 0;
                     $note   = isset( $_POST['note'] ) ? sanitize_text_field( wp_unslash( $_POST['note'] ) ) : '';
                     $dir    = isset( $_POST['direction'] ) ? sanitize_key( wp_unslash( $_POST['direction'] ) ) : 'credit';
                     $this->notice = self::process_credit_txn( $company_id, $do, $amount, $note, $dir ) ? 'saved' : 'error';
@@ -474,7 +474,7 @@ if ( ! class_exists( 'SPBWC_B2B_Admin' ) ) {
                 wp_send_json_error( array( 'message' => esc_html__( 'Permission denied.', 'storelly-product-builder-for-woocommerce' ) ), 403 );
             }
             $do     = isset( $_POST['spbwc_b2b_do'] ) ? sanitize_key( wp_unslash( $_POST['spbwc_b2b_do'] ) ) : '';
-            $amount = isset( $_POST['amount'] ) ? (float) wp_unslash( $_POST['amount'] ) : 0;
+            $amount = isset( $_POST['amount'] ) ? (float) sanitize_text_field( wp_unslash( $_POST['amount'] ) ) : 0;
             $note   = isset( $_POST['note'] ) ? sanitize_text_field( wp_unslash( $_POST['note'] ) ) : '';
             $dir    = isset( $_POST['direction'] ) ? sanitize_key( wp_unslash( $_POST['direction'] ) ) : 'credit';
 
@@ -624,7 +624,7 @@ if ( ! class_exists( 'SPBWC_B2B_Admin' ) ) {
          * @param string $meta_key   Where to store the attachment ID.
          */
         protected static function handle_profile_upload( $company_id, $field, $meta_key ) {
-            if ( empty( $_FILES[ $field ]['name'] ) ) {
+            if ( empty( $_FILES[ $field ]['name'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- only called from the profile save after its nonce and capability checks.
                 return;
             }
             require_once ABSPATH . 'wp-admin/includes/file.php';
@@ -632,7 +632,7 @@ if ( ! class_exists( 'SPBWC_B2B_Admin' ) ) {
             require_once ABSPATH . 'wp-admin/includes/image.php';
 
             $allowed = array( 'image/png', 'image/jpeg', 'image/svg+xml' );
-            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- WP core validates the upload; type checked below.
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput, WordPress.Security.NonceVerification.Missing -- nonce verified by the caller; WP core validates the upload; type checked below.
             $type = isset( $_FILES[ $field ]['type'] ) ? sanitize_text_field( wp_unslash( $_FILES[ $field ]['type'] ) ) : '';
             if ( ! in_array( $type, $allowed, true ) ) {
                 return;

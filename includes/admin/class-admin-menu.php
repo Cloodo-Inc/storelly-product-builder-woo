@@ -47,7 +47,7 @@ if ( ! class_exists( 'SPBWC_Admin_Menu' ) ) {
 		 * error page when accessed directly.
 		 */
 		public static function guard_heading_slugs() {
-			$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+			$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only page routing, redirects to Overview.
 			if ( '' !== $page && 0 === strpos( $page, self::HEADING_PREFIX ) ) {
 				wp_safe_redirect( admin_url( 'admin.php?page=' . SPBWC_PB_OVERVIEW_SLUG ) );
 				exit;
