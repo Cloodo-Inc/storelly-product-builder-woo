@@ -394,12 +394,13 @@ if ( ! class_exists( 'SPBWC_Woo_Prepare' ) ) {
 
 			// Collect ids + product ids first so we can bust their caches after the flip.
 			$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-				$wpdb->prepare( "SELECT id, product_ids FROM {$table} WHERE template_slug = %s AND published = 0", $slug ),
+				$wpdb->prepare( 'SELECT id, product_ids FROM %i WHERE template_slug = %s AND published = 0', $table, $slug ),
 				ARRAY_A
 			);
 			$count = $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 				$wpdb->prepare(
-					"UPDATE {$table} SET published = 1, modified = %s WHERE template_slug = %s AND published = 0",
+					'UPDATE %i SET published = 1, modified = %s WHERE template_slug = %s AND published = 0',
+					$table,
 					current_time( 'mysql' ),
 					$slug
 				)
@@ -447,7 +448,7 @@ if ( ! class_exists( 'SPBWC_Woo_Prepare' ) ) {
 			$slug  = self::SLUG_PREFIX . $state['job_id'];
 
 			$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-				$wpdb->prepare( "SELECT id, product_ids FROM {$table} WHERE template_slug = %s", $slug ),
+				$wpdb->prepare( 'SELECT id, product_ids FROM %i WHERE template_slug = %s', $table, $slug ),
 				ARRAY_A
 			);
 			$deleted  = 0;

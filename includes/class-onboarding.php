@@ -328,8 +328,8 @@ if ( ! class_exists( 'SPBWC_Onboarding' ) ) {
 		public static function count_option_sets() {
 			global $wpdb;
 			$table = $wpdb->prefix . 'storelly_product_builder_options';
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- prefix-only custom table name, no user input.
-			return (int) $wpdb->get_var( "SELECT COUNT(id) FROM {$table}" );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- live count of the plugin's own custom table.
+			return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(id) FROM %i', $table ) );
 		}
 
 		/**

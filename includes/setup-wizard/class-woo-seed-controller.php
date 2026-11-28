@@ -470,7 +470,7 @@ if ( ! class_exists( 'SPBWC_Woo_Seed_Controller' ) ) {
 			$table = $wpdb->prefix . 'storelly_product_builder_options';
 			$slug  = 'woo_seed_' . $job_id;
 			$rows  = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-				$wpdb->prepare( "SELECT id, product_ids FROM {$table} WHERE template_slug = %s", $slug ),
+				$wpdb->prepare( 'SELECT id, product_ids FROM %i WHERE template_slug = %s', $table, $slug ),
 				ARRAY_A
 			);
 			$deleted  = 0;

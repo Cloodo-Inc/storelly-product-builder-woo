@@ -385,7 +385,7 @@ class SPBWC_Printcart_Import_Adapter {
         $table  = $wpdb->prefix . 'storelly_product_builder_options';
         $needle = '%' . $wpdb->esc_like(serialize(array($product_id))) . '%'; // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- matches the exact serialized linkage written by save_print_option().
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- custom options table; clearing rows before re-import.
-        $wpdb->query($wpdb->prepare("DELETE FROM `{$table}` WHERE product_ids LIKE %s", $needle));
+        $wpdb->query($wpdb->prepare('DELETE FROM %i WHERE product_ids LIKE %s', $table, $needle));
         delete_post_meta($product_id, '_spbwc_option_id');
         delete_transient('spbwc_product_builder_' . $product_id);
     }
@@ -658,7 +658,7 @@ class SPBWC_Printcart_Import_Adapter {
         ) {
             $fields_payload = $data['fields'];
         }
-        $inserted = $wpdb->insert(
+        $inserted = $wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- writes an imported option set into the plugin's own table.
             $table_name,
             array(
                 'title'       => $title,
@@ -725,7 +725,7 @@ class SPBWC_Printcart_Import_Adapter {
             $tem['user_id'] = $user_id;
             $date = new DateTime();
             $tem['created_date'] = $date->format('Y-m-d H:i:s');
-            $wpdb->insert("{$wpdb->prefix}nbdesigner_templates", $tem);
+            $wpdb->insert("{$wpdb->prefix}nbdesigner_templates", $tem); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- legacy NBDesigner template table, insert only.
         }
         return true;
     }

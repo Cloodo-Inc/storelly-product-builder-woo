@@ -64,11 +64,11 @@ if ( ! class_exists( 'SPBWC_Visual_Builder_Admin' ) ) {
 
             // ── POST handlers first; they redirect on success.
             if ( isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'] ) {
-                if ( isset( $_POST[ self::NONCE_CREATE_FIELD ] ) ) {
+                if ( isset( $_POST[ self::NONCE_CREATE_FIELD ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- routing on field presence only; the handler verifies the nonce and capability before reading data.
                     self::handle_create_submit();
                     return; // safety; handler exits.
                 }
-                if ( isset( $_POST[ self::NONCE_UNLINK_FIELD ] ) ) {
+                if ( isset( $_POST[ self::NONCE_UNLINK_FIELD ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- routing on field presence only; the handler verifies the nonce and capability before reading data.
                     self::handle_unlink_submit();
                     return;
                 }
@@ -76,7 +76,7 @@ if ( ! class_exists( 'SPBWC_Visual_Builder_Admin' ) ) {
                 // nonce `spbwc_save_option_action` so the existing save method
                 // (SPBWC_Storelly_PB_Admin_Options::spbwc_save_option) accepts
                 // our POST verbatim. We only own the routing.
-                if ( isset( $_POST['_wpnonce'] ) && isset( $_POST['spbwc_vb_save'] ) ) {
+                if ( isset( $_POST['_wpnonce'] ) && isset( $_POST['spbwc_vb_save'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- routing on field presence only; the handler verifies the nonce and capability before reading data.
                     self::handle_save_submit();
                     return;
                 }
@@ -658,17 +658,18 @@ if ( ! class_exists( 'SPBWC_Visual_Builder_Admin' ) ) {
             global $wpdb; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Global $wpdb.
             $table        = $wpdb->prefix . 'storelly_product_builder_options';
             $placeholders = implode( ',', array_fill( 0, count( $union ), '%d' ) );
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Admin-only read; $table from prefix; $placeholders is a fixed-count list of '%d' literals fed to $wpdb->prepare.
+            // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Admin-only read of the plugin's own table; $placeholders is a fixed-count list of '%d' literals whose values are passed to prepare().
             $rows = $wpdb->get_results(
                 $wpdb->prepare(
                     "SELECT id, title, fields, product_ids, product_cats, apply_for, modified, published
-                     FROM {$table}
+                     FROM %i
                      WHERE id IN ({$placeholders})
                      ORDER BY modified DESC",
-                    $union
+                    array_merge( array( $table ), $union )
                 ),
                 'ARRAY_A'
             );
+            // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
             if ( ! is_array( $rows ) ) {
                 return array();
             }
@@ -692,11 +693,8 @@ if ( ! class_exists( 'SPBWC_Visual_Builder_Admin' ) ) {
             }
             global $wpdb; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Global $wpdb.
             $table = $wpdb->prefix . 'storelly_product_builder_options';
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Admin-only read; $table from prefix; no user input.
-            $rows = $wpdb->get_results(
-                "SELECT id, fields FROM {$table} WHERE published = 1",
-                'ARRAY_A'
-            );
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Admin-only read of the plugin's own table, memoised in the static $cache.
+            $rows = $wpdb->get_results( $wpdb->prepare( 'SELECT id, fields FROM %i WHERE published = 1', $table ), 'ARRAY_A' );
             $out = array();
             if ( is_array( $rows ) ) {
                 foreach ( $rows as $row ) {
@@ -740,28 +738,23 @@ if ( ! class_exists( 'SPBWC_Visual_Builder_Admin' ) ) {
             } ) );
 
             if ( empty( $showing ) ) {
-                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Admin-only read; $table from prefix, no user input.
-                $rows = $wpdb->get_results(
-                    "SELECT id, title, fields, modified
-                     FROM {$table}
-                     WHERE published = 1
-                     ORDER BY title ASC",
-                    'ARRAY_A'
-                );
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Admin-only read of the plugin's own table.
+                $rows = $wpdb->get_results( $wpdb->prepare( 'SELECT id, title, fields, modified FROM %i WHERE published = 1 ORDER BY title ASC', $table ), 'ARRAY_A' );
             } else {
                 $placeholders = implode( ',', array_fill( 0, count( $showing ), '%d' ) );
-                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Admin-only read; $table from prefix; $placeholders fixed-count '%d' list fed to $wpdb->prepare.
+                // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Admin-only read of the plugin's own table; $placeholders is a fixed-count list of '%d' literals whose values are passed to prepare().
                 $rows = $wpdb->get_results(
                     $wpdb->prepare(
                         "SELECT id, title, fields, modified
-                         FROM {$table}
+                         FROM %i
                          WHERE published = 1
                            AND id NOT IN ({$placeholders})
                          ORDER BY title ASC",
-                        $showing
+                        array_merge( array( $table ), $showing )
                     ),
                     'ARRAY_A'
                 );
+                // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
             }
             return is_array( $rows ) ? $rows : array();
         }

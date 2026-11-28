@@ -315,7 +315,7 @@ if (!class_exists('SPBWC_Media_Group')) {
             );
             $table = $wpdb->prefix . 'storelly_product_builder_options';
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one-off manual backfill over the custom options table.
-            $rows = $wpdb->get_results("SELECT product_ids, fields FROM `{$table}`", ARRAY_A);
+            $rows = $wpdb->get_results($wpdb->prepare('SELECT product_ids, fields FROM %i', $table), ARRAY_A);
             if (empty($rows)) {
                 return $report;
             }
