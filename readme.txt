@@ -3,10 +3,10 @@ Contributors: storelly
 Donate link: https://storelly.com/
 Tags: product options, woocommerce, price calculator, b2b, request a quote
 Requires at least: 6.2
-Tested up to: 7.2
+Tested up to: 7.1
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 1.9.1
+Stable tag: 1.9.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -189,15 +189,15 @@ This plugin connects to the following external services:
     - When a store administrator opens the License or Overview screen, or clicks "Sync license", the plugin requests the license endpoints (`/api/v1/license/status`, `/api/v1/license/packages`) and the overview endpoint (`/api/v1/plugin/overview`) to read the store's current plan, the list of available plans, and aggregate counts (totals of products, orders and quotes). When the administrator activates a license, the entered license key and the store's numeric business identifier are sent to `/api/v1/license/activate`. These requests are made only in response to the administrator opening those screens or clicking the relevant button.
     - When a store administrator clicks "Choose plan" / "Upgrade" on the Account & Plan screen, the browser is redirected to `https://app.storelly.com/connect` to complete sign-up and payment on Storelly (the plugin never handles card data). The redirect URL carries your site URL, admin email, the chosen plan and a single-use state value. On return, the plugin makes one server-to-server request to `/api/v1/license/exchange` sending the one-time activation token and your site URL to retrieve and store the resulting plan. This happens only when the administrator initiates the upgrade.
   - **Service owner and policies**: This service is operated by Storelly. Please review policies:
-    - Terms of Service: https://app.storelly.com/terms
-    - Privacy Policy: https://app.storelly.com/privacy
+    - Terms of Service: https://storelly.com/terms
+    - Privacy Policy: https://storelly.com/privacy
 
 - **Storelly demo product data (`https://app.storelly.com/product-data/data/data.json`)**
   - **What it is used for**: Used by the admin "Global Import" demo catalogue screen to fetch a larger sample catalogue (`data.json`) so the store owner can preview and import additional demo products into WooCommerce. The Welcome screen's one-click "Add demo product" uses a demo bundled inside the plugin and does NOT contact this service.
   - **What data is sent and when**: Only when a logged-in administrator opens the Global Import demo-catalogue screen does the plugin issue an anonymous `GET` request to the URL above. No site URL, user account information, order data or PII is sent in the request body; the only identifying information is the standard HTTP headers (User-Agent, IP) that any outbound HTTP request includes.
   - **Service owner and policies**: This service is operated by Storelly. Please review policies:
-    - Terms of Service: https://app.storelly.com/terms
-    - Privacy Policy: https://app.storelly.com/privacy
+    - Terms of Service: https://storelly.com/terms
+    - Privacy Policy: https://storelly.com/privacy
 
 - **Google Fonts API (`https://fonts.googleapis.com`)**
   - **What it is used for**: Used to embed web fonts (Poppins font family) in the print-ready PDF export so generated PDFs render with the intended typography.
@@ -237,6 +237,12 @@ This plugin includes or depends on the following open-source libraries, bundled 
 
 == Changelog ==
 
+= 1.9.2 =
+* **Security hardening.** Export-file links now carry a nonce, every request value is unslashed and sanitised before use, database table names are bound with `%i` in prepared queries, and the customer picker no longer passes search text to `WP_User_Query`.
+* Fixed: PHP 8 notices on Settings, Overview and the builder cart re-render on fresh installs.
+* Cleared the remaining Plugin Check warnings; the plugin name in readme.txt now matches the plugin header.
+* The Storelly privacy policy and terms links now point to storelly.com.
+
 = 1.9.1 =
 * **Security fix:** a visitor who is not logged in could change the saved design of a product template through the design save request. Writing a product template now requires a store manager, and a saved design can only be overwritten by the visitor who created it; anyone else gets a new copy. Update now.
 
@@ -262,6 +268,9 @@ Security release — please update.
 Older releases (1.7.1 and earlier) are listed in `changelog.txt` inside the plugin folder.
 
 == Upgrade Notice ==
+
+= 1.9.2 =
+Security hardening of request handling and database queries, plus PHP 8 notice fixes. Please update.
 
 = 1.9.1 =
 Security fix: visitors who are not logged in can no longer change product template designs. Please update.
