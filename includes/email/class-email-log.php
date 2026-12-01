@@ -111,8 +111,8 @@ if ( ! class_exists( 'SPBWC_Email_Log' ) ) {
             global $wpdb;
             $table  = self::table();
             $cutoff = gmdate( 'Y-m-d H:i:s', time() - ( self::RETENTION_DAYS * DAY_IN_SECONDS ) );
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is a constant; value is prepared.
-            $wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE sent_at < %s", $cutoff ) );
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- retention clean-up of the plugin's own log table.
+            $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE sent_at < %s', $table, $cutoff ) );
         }
 
         /**
@@ -127,28 +127,29 @@ if ( ! class_exists( 'SPBWC_Email_Log' ) ) {
             $limit  = isset( $args['limit'] ) ? max( 1, min( 200, (int) $args['limit'] ) ) : 50;
             $offset = isset( $args['offset'] ) ? max( 0, (int) $args['offset'] ) : 0;
 
-            // Build the optional WHERE as its own fully-prepared fragment so the
-            // final statement never mixes a variable clause with positional args.
-            $where = '';
-            if ( ! empty( $args['email_id'] ) && ! empty( $args['status'] ) ) {
-                $where = $wpdb->prepare( ' WHERE email_id = %s AND status = %s', sanitize_text_field( $args['email_id'] ), sanitize_text_field( $args['status'] ) );
-            } elseif ( ! empty( $args['email_id'] ) ) {
-                $where = $wpdb->prepare( ' WHERE email_id = %s', sanitize_text_field( $args['email_id'] ) );
-            } elseif ( ! empty( $args['status'] ) ) {
-                $where = $wpdb->prepare( ' WHERE status = %s', sanitize_text_field( $args['status'] ) );
-            }
+            $email_id = ! empty( $args['email_id'] ) ? sanitize_text_field( $args['email_id'] ) : '';
+            $status   = ! empty( $args['status'] ) ? sanitize_text_field( $args['status'] ) : '';
 
-            // $limit/$offset are sanitized ints; table name is constant-derived; $where is pre-prepared.
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared
-            return $wpdb->get_results( "SELECT * FROM {$table}{$where} ORDER BY id DESC LIMIT {$limit} OFFSET {$offset}", ARRAY_A );
+            // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom log table, live admin view.
+            if ( '' !== $email_id && '' !== $status ) {
+                $rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE email_id = %s AND status = %s ORDER BY id DESC LIMIT %d OFFSET %d', $table, $email_id, $status, $limit, $offset ), ARRAY_A );
+            } elseif ( '' !== $email_id ) {
+                $rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE email_id = %s ORDER BY id DESC LIMIT %d OFFSET %d', $table, $email_id, $limit, $offset ), ARRAY_A );
+            } elseif ( '' !== $status ) {
+                $rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE status = %s ORDER BY id DESC LIMIT %d OFFSET %d', $table, $status, $limit, $offset ), ARRAY_A );
+            } else {
+                $rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i ORDER BY id DESC LIMIT %d OFFSET %d', $table, $limit, $offset ), ARRAY_A );
+            }
+            // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            return $rows;
         }
 
         /** Total number of log rows. */
         public static function count() {
             global $wpdb;
             $table = self::table();
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name constant; no user input.
-            return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table}" );
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom log table, live admin count.
+            return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $table ) );
         }
     }
 }

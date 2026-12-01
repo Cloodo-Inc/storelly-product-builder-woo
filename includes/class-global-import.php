@@ -414,12 +414,13 @@ if (!class_exists('SPBWC_Global_Import')) {
         }
         
         public function handle_export_actions() {
-            if (!isset($_GET['spbwc_export_action']) || !current_user_can('manage_woocommerce')) {
+            if (!isset($_GET['spbwc_export_action']) || !current_user_can('manage_woocommerce')) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- presence check only; nonce verified below before any action.
                 return;
             }
+            check_admin_referer('spbwc_export_file');
             
-            $action = sanitize_text_field($_GET['spbwc_export_action']);
-            $filename = isset($_GET['filename']) ? sanitize_file_name($_GET['filename']) : '';
+            $action = sanitize_text_field(wp_unslash($_GET['spbwc_export_action']));
+            $filename = isset($_GET['filename']) ? sanitize_file_name(wp_unslash($_GET['filename'])) : '';
             
             switch ($action) {
                 case 'download':
@@ -427,7 +428,7 @@ if (!class_exists('SPBWC_Global_Import')) {
                     break;
                 case 'delete':
                     $this->delete_export_file($filename);
-                    wp_redirect(remove_query_arg(array('spbwc_export_action', 'filename')));
+                    wp_safe_redirect(remove_query_arg(array('spbwc_export_action', 'filename', '_wpnonce')));
                     exit;
                     break;
             }

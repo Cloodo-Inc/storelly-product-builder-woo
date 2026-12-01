@@ -240,14 +240,14 @@ if ( ! class_exists( 'SPBWC_B2B_Team' ) ) {
 
         public static function handle_actions() {
             // Accept invite (GET link).
-            if ( isset( $_GET['spbwc_accept_invite'] ) ) {
+            if ( isset( $_GET['spbwc_accept_invite'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- dispatch on parameter presence only; the handler verifies its nonce/token before acting.
                 self::handle_accept();
                 return;
             }
-            if ( ! isset( $_POST['spbwc_team_do'] ) ) {
+            if ( ! isset( $_POST['spbwc_team_do'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- dispatch on parameter presence only; each handler verifies its own nonce and capability.
                 return;
             }
-            $do = sanitize_key( wp_unslash( $_POST['spbwc_team_do'] ) );
+            $do = sanitize_key( wp_unslash( $_POST['spbwc_team_do'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- dispatch on parameter presence only; each handler verifies its own nonce and capability.
             if ( ! is_user_logged_in() ) {
                 return;
             }
@@ -311,7 +311,7 @@ if ( ! class_exists( 'SPBWC_B2B_Team' ) ) {
                 self::redirect( 'error' );
             }
             $role  = isset( $_POST['role'] ) ? sanitize_key( wp_unslash( $_POST['role'] ) ) : '';
-            $limit = isset( $_POST['order_limit'] ) ? max( 0, (float) wp_unslash( $_POST['order_limit'] ) ) : 0;
+            $limit = isset( $_POST['order_limit'] ) ? max( 0, (float) sanitize_text_field( wp_unslash( $_POST['order_limit'] ) ) ) : 0;
             if ( isset( self::assignable_roles()[ $role ] ) ) {
                 update_user_meta( $member_id, SPBWC_Company::USER_ROLE, $role );
             }

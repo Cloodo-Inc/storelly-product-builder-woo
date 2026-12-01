@@ -143,7 +143,7 @@ $_current_page_n = isset( $_GET['paged'] ) ? max( 1, absint( $_GET['paged'] ) ) 
 					: $_base_tab_url;
 			?>
 			<a class="spbwc-status-tab<?php echo $spbwc_tab_active ? ' is-active' : ''; ?>"
-			   href="<?php echo esc_url( $spbwc_tab_url ); ?>"
+			   href="<?php echo esc_url( $spbwc_tab_url ); /* nosemgrep: echoed-request -- escaped with esc_url() */ ?>"
 			   aria-current="<?php echo $spbwc_tab_active ? 'page' : 'false'; ?>"
 			   data-filter="<?php echo esc_attr( $spbwc_tab['value'] ); ?>">
 				<?php echo esc_html( $spbwc_tab['label'] ); ?>
@@ -263,7 +263,7 @@ $_current_page_n = isset( $_GET['paged'] ) ? max( 1, absint( $_GET['paged'] ) ) 
 				         data-title="<?php echo esc_attr( mb_strtolower( $spbwc_title ) ); ?>"
 				         data-option-id="<?php echo esc_attr( $spbwc_id_str ); ?>"
 				         data-published="<?php echo esc_attr( $spbwc_pub ); ?>">
-					<a href="<?php echo $spbwc_edit_url; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- already esc_url'd above ?>"
+					<a href="<?php echo $spbwc_edit_url; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- already esc_url'd above nosemgrep: echoed-request -- escaped with esc_url() ?>"
 					   class="spbwc-option-card__thumb spbwc-option-card__thumb--name"
 					   style="background:<?php echo esc_attr( $spbwc_accent ); ?>;"
 					   aria-label="<?php echo esc_attr( $spbwc_title ); ?>">
@@ -272,7 +272,7 @@ $_current_page_n = isset( $_GET['paged'] ) ? max( 1, absint( $_GET['paged'] ) ) 
 					<div class="spbwc-option-card__body">
 						<div class="spbwc-option-card__header">
 							<h3 class="spbwc-option-card__title">
-								<a href="<?php echo $spbwc_edit_url; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- already esc_url'd above ?>"><?php echo esc_html( $spbwc_title ); ?></a>
+								<a href="<?php echo $spbwc_edit_url; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- already esc_url'd above nosemgrep: echoed-request -- escaped with esc_url() ?>"><?php echo esc_html( $spbwc_title ); ?></a>
 							</h3>
 							<button type="button"
 							        class="spbwc-publish-toggle<?php echo 1 === $spbwc_pub ? ' is-published' : ''; ?>"
@@ -321,7 +321,7 @@ $_current_page_n = isset( $_GET['paged'] ) ? max( 1, absint( $_GET['paged'] ) ) 
 						<?php endif; ?>
 
 						<div class="spbwc-option-card__actions">
-							<a href="<?php echo $spbwc_edit_url; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- already esc_url'd above ?>"
+							<a href="<?php echo $spbwc_edit_url; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- already esc_url'd above nosemgrep: echoed-request -- escaped with esc_url() ?>"
 							   class="spbwc-card-btn spbwc-card-btn--primary">
 								<span class="dashicons dashicons-edit" aria-hidden="true"></span>
 								<?php esc_html_e( 'Edit', 'storelly-product-builder-for-woocommerce' ); ?>
@@ -365,7 +365,7 @@ $_current_page_n = isset( $_GET['paged'] ) ? max( 1, absint( $_GET['paged'] ) ) 
 		     <?php echo $_total_pages_n <= 1 ? 'hidden' : ''; ?>>
 			<?php if ( $_current_page_n > 1 ) : ?>
 			<button type="button" class="spbwc-page-btn"
-			        data-spbwc-page="<?php echo (int) ( $_current_page_n - 1 ); ?>"
+			        data-spbwc-page="<?php echo (int) ( $_current_page_n - 1 ); /* nosemgrep: echoed-request -- cast to int */ ?>"
 			        aria-label="<?php esc_attr_e( 'Previous page', 'storelly-product-builder-for-woocommerce' ); ?>">
 				<span class="dashicons dashicons-arrow-left-alt2" aria-hidden="true"></span>
 			</button>
@@ -386,7 +386,7 @@ $_current_page_n = isset( $_GET['paged'] ) ? max( 1, absint( $_GET['paged'] ) ) 
 
 			<?php if ( $_current_page_n < $_total_pages_n ) : ?>
 			<button type="button" class="spbwc-page-btn"
-			        data-spbwc-page="<?php echo (int) ( $_current_page_n + 1 ); ?>"
+			        data-spbwc-page="<?php echo (int) ( $_current_page_n + 1 ); /* nosemgrep: echoed-request -- cast to int */ ?>"
 			        aria-label="<?php esc_attr_e( 'Next page', 'storelly-product-builder-for-woocommerce' ); ?>">
 				<span class="dashicons dashicons-arrow-right-alt2" aria-hidden="true"></span>
 			</button>
@@ -457,9 +457,9 @@ $_current_page_n = isset( $_GET['paged'] ) ? max( 1, absint( $_GET['paged'] ) ) 
 
 	/** Current filter state */
 	var state = {
-		paged:         <?php echo (int) $_current_page_n; ?>,
-		status_filter: '<?php echo esc_js( $_status_filter ); ?>',
-		s:             '<?php echo esc_js( $_search_term ); ?>',
+		paged:         <?php echo (int) $_current_page_n; /* nosemgrep: echoed-request -- cast to int */ ?>,
+		status_filter: '<?php echo esc_js( $_status_filter ); /* nosemgrep: echoed-request -- escaped with esc_js() */ ?>',
+		s:             '<?php echo esc_js( $_search_term ); /* nosemgrep: echoed-request -- escaped with esc_js() */ ?>',
 		orderby:       'modified',
 		order:         'DESC'
 	};

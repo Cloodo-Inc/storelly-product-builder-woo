@@ -633,7 +633,7 @@ if ( ! class_exists( 'SPBWC_B2B_Sample' ) ) {
             if ( $company_id && class_exists( 'SPBWC_B2B_Price_Rules' ) ) {
                 $table = SPBWC_B2B_Price_Rules::table();
                 // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-                $wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE company_id = %d", $company_id ) );
+                $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE company_id = %d', $table, $company_id ) );
             }
 
             // Flagged posts: company, quotes, orders (legacy CPT), procurement, attachments.

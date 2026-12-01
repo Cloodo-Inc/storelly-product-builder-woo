@@ -1,4 +1,5 @@
 <?php if (!defined('ABSPATH')) exit; // Exit if accessed directly
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- template is included from inside a method/function, so these are local variables, not globals (several are passed in by the caller).
 /**
  * Font Manager view.
  * Variables available: $subsets, $current_subset, $custom_fonts

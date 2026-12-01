@@ -50,8 +50,8 @@ $recent_orders = function_exists( 'wc_get_orders' ) ? wc_get_orders( array(
 // Recent pricing option groups (custom table, newest modified first).
 global $wpdb; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- core global.
 $spbwc_opt_table = $wpdb->prefix . 'storelly_product_builder_options';
-// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- prefix-only custom table name, lightweight dashboard list.
-$recent_options = (array) $wpdb->get_results( "SELECT id, title, published, modified FROM {$spbwc_opt_table} ORDER BY modified DESC LIMIT 5" );
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- lightweight dashboard list from the plugin's own custom table.
+$recent_options = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT id, title, published, modified FROM %i ORDER BY modified DESC LIMIT 5', $spbwc_opt_table ) );
 
 // Recent quote requests (spbwc_quote CPT, any status, newest modified first).
 $recent_quotes = array();

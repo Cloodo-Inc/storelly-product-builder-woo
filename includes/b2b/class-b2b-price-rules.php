@@ -69,7 +69,7 @@ if ( ! class_exists( 'SPBWC_B2B_Price_Rules' ) ) {
         public static function drop_table() {
             global $wpdb;
             $table = self::table();
-            $wpdb->query( "DROP TABLE IF EXISTS {$table}" ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery
+            $wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $table ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- uninstall clean-up of the plugin's own table.
             delete_option( self::DB_VERSION_OPTION );
         }
 
@@ -153,8 +153,8 @@ if ( ! class_exists( 'SPBWC_B2B_Price_Rules' ) ) {
             }
             global $wpdb;
             $table = self::table();
-            $rows  = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-                $wpdb->prepare( "SELECT * FROM {$table} WHERE company_id = %d", $company_id )
+            $rows  = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- custom table; result is memoised in the static $cache above.
+                $wpdb->prepare( 'SELECT * FROM %i WHERE company_id = %d', $table, $company_id )
             );
             $map = array();
             foreach ( (array) $rows as $r ) {
@@ -193,8 +193,8 @@ if ( ! class_exists( 'SPBWC_B2B_Price_Rules' ) ) {
         public static function get_rules_for_company( $company_id ) {
             global $wpdb;
             $table = self::table();
-            return $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-                $wpdb->prepare( "SELECT * FROM {$table} WHERE company_id = %d ORDER BY id ASC", absint( $company_id ) )
+            return $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- custom table, admin listing must be live.
+                $wpdb->prepare( 'SELECT * FROM %i WHERE company_id = %d ORDER BY id ASC', $table, absint( $company_id ) )
             );
         }
 

@@ -227,7 +227,7 @@ if ( ! class_exists( 'SPBWC_Welcome_Wizard' ) ) {
 			}
 
 			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above via check_admin_referer.
-			$raw    = isset( $_POST['samples'] ) ? (array) wp_unslash( $_POST['samples'] ) : array();
+			$raw    = isset( $_POST['samples'] ) ? array_map( 'sanitize_key', (array) wp_unslash( $_POST['samples'] ) ) : array();
 			$slugs  = array();
 			$offered = array_flip( self::get_offered_slugs() );
 			foreach ( $raw as $slug ) {

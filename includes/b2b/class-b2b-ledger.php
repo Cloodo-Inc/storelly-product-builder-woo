@@ -101,7 +101,7 @@ if ( ! class_exists( 'SPBWC_B2B_Ledger' ) ) {
         public static function drop_table() {
             global $wpdb;
             $table = self::table();
-            $wpdb->query( "DROP TABLE IF EXISTS {$table}" ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery
+            $wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $table ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- uninstall clean-up of the plugin's own table.
             delete_option( self::DB_VERSION_OPTION );
         }
 
@@ -191,7 +191,7 @@ if ( ! class_exists( 'SPBWC_B2B_Ledger' ) ) {
             }
 
             $lock_key = 'spbwc_b2b_ledger_' . $owner_id;
-            $got_lock = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $lock_key, 5 ) );
+            $got_lock = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $lock_key, 5 ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- MySQL advisory lock serialising concurrent charges; must not be cached.
 
             try {
                 $allow_overdraft = ! empty( $args['allow_overdraft'] );
@@ -218,7 +218,7 @@ if ( ! class_exists( 'SPBWC_B2B_Ledger' ) ) {
                 ) );
             } finally {
                 if ( $got_lock ) {
-                    $wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock_key ) );
+                    $wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock_key ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- releases the advisory lock taken above.
                 }
             }
 
@@ -292,17 +292,18 @@ if ( ! class_exists( 'SPBWC_B2B_Ledger' ) ) {
             }
             $on_date = $on_date ? gmdate( 'Y-m-d H:i:s', strtotime( $on_date ) ) : current_time( 'mysql' );
 
-            // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery -- table() returns a safe, hardcoded $wpdb->prefix identifier; all values are bound via prepare().
+            // phpcs:disable WordPress.DB.DirectDatabaseQuery -- custom ledger table, balances must be read live (no object cache); table name bound via %i.
             $sum = $wpdb->get_var( $wpdb->prepare(
                 "SELECT COALESCE( SUM(credit) - SUM(debit), 0 )
-                 FROM " . self::table() . "
+                 FROM %i
                  WHERE owner_type = %s AND owner_id = %d AND status = %s AND effective_date <= %s",
+                self::table(),
                 $owner_type,
                 $owner_id,
                 self::STATUS_POSTED,
                 $on_date
             ) );
-            // phpcs:enable WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery
+            // phpcs:enable WordPress.DB.DirectDatabaseQuery
 
             return round( (float) $sum, wc_get_rounding_precision() );
         }
@@ -338,19 +339,20 @@ if ( ! class_exists( 'SPBWC_B2B_Ledger' ) ) {
             if ( ! $owner_id ) {
                 return array();
             }
-            // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery -- table() returns a safe, hardcoded $wpdb->prefix identifier; all values are bound via prepare().
+            // phpcs:disable WordPress.DB.DirectDatabaseQuery -- custom ledger table, balances must be read live (no object cache); table name bound via %i.
             return $wpdb->get_results( $wpdb->prepare(
-                "SELECT * FROM " . self::table() . "
+                "SELECT * FROM %i
                  WHERE owner_type = %s AND owner_id = %d AND status <> %s
                  ORDER BY effective_date DESC, id DESC
                  LIMIT %d OFFSET %d",
+                self::table(),
                 $owner_type,
                 $owner_id,
                 self::STATUS_VOID,
                 max( 1, absint( $limit ) ),
                 max( 0, absint( $offset ) )
             ) );
-            // phpcs:enable WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery
+            // phpcs:enable WordPress.DB.DirectDatabaseQuery
         }
 
         /**
@@ -367,17 +369,18 @@ if ( ! class_exists( 'SPBWC_B2B_Ledger' ) ) {
                 return $buckets;
             }
 
-            // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery -- table() returns a safe, hardcoded $wpdb->prefix identifier; all values are bound via prepare().
+            // phpcs:disable WordPress.DB.DirectDatabaseQuery -- custom ledger table, balances must be read live (no object cache); table name bound via %i.
             $rows = $wpdb->get_results( $wpdb->prepare(
-                "SELECT debit, due_date FROM " . self::table() . "
+                "SELECT debit, due_date FROM %i
                  WHERE owner_type = %s AND owner_id = %d AND status = %s
                    AND txn_type = %s AND debit > 0",
+                self::table(),
                 $owner_type,
                 $owner_id,
                 self::STATUS_POSTED,
                 self::TXN_ORDER_CHARGE
             ) );
-            // phpcs:enable WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery
+            // phpcs:enable WordPress.DB.DirectDatabaseQuery
 
             $now = current_time( 'timestamp' ); // phpcs:ignore WordPress.DateTime.CurrentTimeTimestamp.Requested
             foreach ( (array) $rows as $row ) {

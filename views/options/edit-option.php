@@ -1,5 +1,6 @@
 <?php if (!defined('ABSPATH')) exit; ?>
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- template is included from inside a method/function, so these are local variables, not globals (several are passed in by the caller).
 $link = add_query_arg(array(
     'paged'    => isset($_GET['paged']) ? sanitize_text_field( wp_unslash( $_GET['paged'] ) ) : 1 // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin query arg used to build navigation link.
 ), admin_url('admin.php?page=' . SPBWC_PB_BUILDER_SLUG));
@@ -51,7 +52,7 @@ $field_count   = isset($options['fields']) && is_array($options['fields']) ? cou
              wrap (with "Back to product"). See docs/SPEC_LINKED_PRODUCT_UX.md §4. -->
         <?php if ( empty( $product_id ) ) : ?>
         <nav class="v2-backbar" aria-label="<?php esc_attr_e('Breadcrumb', 'storelly-product-builder-for-woocommerce'); ?>">
-            <a href="<?php echo esc_url($link); ?>">
+            <a href="<?php echo esc_url($link); /* nosemgrep: echoed-request -- escaped with esc_url() */ ?>">
                 <span class="dashicons dashicons-arrow-left-alt" aria-hidden="true"></span>
                 <?php esc_html_e('Pricing Options', 'storelly-product-builder-for-woocommerce'); ?>
             </a>
@@ -1243,7 +1244,7 @@ $field_count   = isset($options['fields']) && is_array($options['fields']) ? cou
                 </div>
                 <div class="v2-savebar__right">
                     <?php if (!$is_new_option && $options['published'] == 1) : ?>
-                        <a class="v2-btn v2-btn--danger-link" href="<?php echo esc_url($link_unpublish); ?>"
+                        <a class="v2-btn v2-btn--danger-link" href="<?php echo esc_url($link_unpublish); /* nosemgrep: echoed-request -- escaped with esc_url() */ ?>"
                            onclick="return confirm('<?php echo esc_js(__('Move this option to trash?', 'storelly-product-builder-for-woocommerce')); ?>');"
                            data-spbwc-confirm="<?php echo esc_attr(__('Move this option to trash?', 'storelly-product-builder-for-woocommerce')); ?>"
                            data-spbwc-confirm-title="<?php echo esc_attr(__('Move to trash', 'storelly-product-builder-for-woocommerce')); ?>"
@@ -1254,7 +1255,7 @@ $field_count   = isset($options['fields']) && is_array($options['fields']) ? cou
                     <?php endif; ?>
                     <!-- Open this option in the live product builder page.
                          Shown only when at least one Designer field exists. -->
-                    <a href="<?php echo esc_url($link_create_pre_builder); ?>" target="_blank" rel="noopener"
+                    <a href="<?php echo esc_url($link_create_pre_builder); /* nosemgrep: echoed-request -- escaped with esc_url() */ ?>" target="_blank" rel="noopener"
                        class="v2-btn v2-btn--secondary v2-savebar__prebuilder"
                        ng-show="has_product_builder_field">
                         <span class="dashicons dashicons-external" aria-hidden="true"></span>
@@ -1274,7 +1275,7 @@ $field_count   = isset($options['fields']) && is_array($options['fields']) ? cou
                             : esc_attr__( 'Update', 'storelly-product-builder-for-woocommerce' );
                     }
                     ?>
-                    <a href="<?php echo esc_url($spbwc_cancel_link); ?>" class="v2-btn v2-btn--secondary">
+                    <a href="<?php echo esc_url($spbwc_cancel_link); /* nosemgrep: echoed-request -- escaped with esc_url() */ ?>" class="v2-btn v2-btn--secondary">
                         <?php echo ! empty( $product_id ) ? esc_html__('Discard & back', 'storelly-product-builder-for-woocommerce') : esc_html__('Cancel', 'storelly-product-builder-for-woocommerce'); ?>
                     </a>
                     <?php /*

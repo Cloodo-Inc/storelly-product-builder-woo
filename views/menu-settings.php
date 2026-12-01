@@ -164,7 +164,7 @@ if ( ! in_array($spbwc_settings_tab, $spbwc_valid_tabs, true) ) {
         </form>
 
         <form class="storelly-form" method="post" id="spbwc-settings-form"
-              action="<?php echo esc_url(admin_url('admin.php?page=' . SPBWC_PB_OPTIONS_SLUG . '&tab=' . $spbwc_settings_tab)); ?>"
+              action="<?php echo esc_url(admin_url('admin.php?page=' . SPBWC_PB_OPTIONS_SLUG . '&tab=' . $spbwc_settings_tab)); /* nosemgrep: echoed-request -- escaped with esc_url() */ ?>"
               enctype="multipart/form-data">
 
             <!-- ━━━ PRICING OPTION ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->

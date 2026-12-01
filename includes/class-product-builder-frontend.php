@@ -204,6 +204,7 @@ if (!class_exists('SPBWC_Storelly_Product_Builder_Frontend')) {
             // who created it in this WooCommerce session, or a store admin. Anyone else
             // saves into a fresh folder (a copy), so product templates and other buyers'
             // designs stay untouched.
+            // nosemgrep: php.lang.security.injection.tainted-filename.tainted-filename -- key validated against /^[A-Za-z0-9_-]{1,64}$/ above.
             if (file_exists(SPBWC_PB_CUSTOMER_DIR . '/' . $pcpb_item_pb_key) && !$can_manage_templates && !self::spbwc_visitor_owns_design($pcpb_item_pb_key)) {
                 $pcpb_item_pb_key = self::spbwc_new_design_key();
             }
@@ -560,12 +561,12 @@ if (!class_exists('SPBWC_Storelly_Product_Builder_Frontend')) {
                         return false;
                     }
 
-                    $raw_files_row = (isset($_FILES[$key]) && is_array($_FILES[$key])) ? $_FILES[$key] : null;
+                    $raw_files_row = (isset($_FILES[$key]) && is_array($_FILES[$key])) ? $_FILES[$key] : null; // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce checked in the save handler before this runs; raw row is only read for the WP_DEBUG_LOG diagnostic below.
                     $this->spbwc_log_multipart_file_state($key, $prepared_file, $raw_files_row);
                     $uploaded_file = wp_handle_sideload($prepared_file, $upload_overrides);
                     if (isset($uploaded_file['error'])) {
                         if (defined('WP_DEBUG') && WP_DEBUG && defined('WP_DEBUG_LOG') && WP_DEBUG_LOG) {
-                            error_log('[SPBWC] wp_handle_sideload error key=' . $key . ' msg=' . $uploaded_file['error']);
+                            error_log('[SPBWC] wp_handle_sideload error key=' . $key . ' msg=' . $uploaded_file['error']); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- only when WP_DEBUG_LOG is on.
                         }
                         $this->spbwc_restore_backup_directory($path);
                         return false;
@@ -594,10 +595,9 @@ if (!class_exists('SPBWC_Storelly_Product_Builder_Frontend')) {
                 return;
             }
             self::$spbwc_upload_debug_context_logged = true;
-            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated -- Debug-only; value is not output to HTML.
-            $content_length = isset($_SERVER['CONTENT_LENGTH']) ? wp_unslash($_SERVER['CONTENT_LENGTH']) : '';
+            $content_length = isset($_SERVER['CONTENT_LENGTH']) ? sanitize_text_field(wp_unslash($_SERVER['CONTENT_LENGTH'])) : '';
             $content_length = is_string($content_length) ? $content_length : '';
-            error_log(
+            error_log( // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- diagnostic, only when WP_DEBUG_LOG is on.
                 sprintf(
                     '[SPBWC] design save multipart: CONTENT_LENGTH=%s upload_max_filesize=%s post_max_size=%s upload_tmp_dir=%s',
                     '' !== $content_length ? $content_length : 'n/a',
@@ -622,7 +622,7 @@ if (!class_exists('SPBWC_Storelly_Product_Builder_Frontend')) {
             }
             $tmp = isset($prepared_file['tmp_name']) && is_string($prepared_file['tmp_name']) ? $prepared_file['tmp_name'] : '';
             $raw_err = (is_array($raw_file) && array_key_exists('error', $raw_file)) ? (string) $raw_file['error'] : 'n/a';
-            error_log(
+            error_log( // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- diagnostic, only when WP_DEBUG_LOG is on.
                 sprintf(
                     '[SPBWC] design save file key=%s tmp_basename=%s tmp_len=%d prepared_error=%d size=%d is_uploaded_file=%s is_readable=%s file_exists=%s FILES_error=%s',
                     $key,

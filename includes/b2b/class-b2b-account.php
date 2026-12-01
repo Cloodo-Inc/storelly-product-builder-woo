@@ -355,7 +355,7 @@ if ( ! class_exists( 'SPBWC_B2B_Account' ) ) {
          * @param string $meta_key   Where to store the attachment ID.
          */
         protected static function handle_upload( $company_id, $field, $meta_key ) {
-            if ( empty( $_FILES[ $field ]['name'] ) ) {
+            if ( empty( $_FILES[ $field ]['name'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- only called from maybe_handle_save() after wp_verify_nonce() and the company-manager check.
                 return;
             }
             require_once ABSPATH . 'wp-admin/includes/file.php';
@@ -363,7 +363,7 @@ if ( ! class_exists( 'SPBWC_B2B_Account' ) ) {
             require_once ABSPATH . 'wp-admin/includes/image.php';
 
             $allowed = array( 'image/png', 'image/jpeg', 'image/svg+xml' );
-            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- WP core validates the upload; type checked below.
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput, WordPress.Security.NonceVerification.Missing -- nonce verified by maybe_handle_save(); WP core validates the upload; type checked below.
             $type    = isset( $_FILES[ $field ]['type'] ) ? sanitize_text_field( wp_unslash( $_FILES[ $field ]['type'] ) ) : '';
             if ( ! in_array( $type, $allowed, true ) ) {
                 return;

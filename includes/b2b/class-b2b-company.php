@@ -248,7 +248,7 @@ if ( ! class_exists( 'SPBWC_Company' ) ) {
                     'post_status' => 'any',
                     'numberposts' => 1,
                     'fields'      => 'ids',
-                    'exclude'     => array( absint( $exclude ) ),
+                    'exclude'     => array( absint( $exclude ) ), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- excludes the single company being edited from its own slug-uniqueness check.
                     'meta_key'    => self::META_SLUG, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
                     'meta_value'  => $slug,           // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
                 )

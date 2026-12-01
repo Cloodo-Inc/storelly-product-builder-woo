@@ -372,17 +372,17 @@ if ( ! class_exists( 'SPBWC_Saved_Designs' ) ) {
 
         public static function handle_actions() {
             // Save (GET link from an order line item).
-            if ( isset( $_GET['spbwc_save_design'] ) ) {
+            if ( isset( $_GET['spbwc_save_design'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- dispatch on parameter presence only; the handler verifies its nonce before acting.
                 self::handle_save();
                 return;
             }
             // Save (GET link from a cart line item — D1).
-            if ( isset( $_GET['spbwc_save_cart_design'] ) ) {
+            if ( isset( $_GET['spbwc_save_cart_design'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- dispatch on parameter presence only; the handler verifies its nonce before acting.
                 self::handle_cart_save();
                 return;
             }
             // Load / Delete (POST forms from the saved-designs tab).
-            if ( isset( $_POST['spbwc_saved_action'] ) ) {
+            if ( isset( $_POST['spbwc_saved_action'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- dispatch on parameter presence only; the handler verifies its nonce before acting.
                 self::handle_post_action();
             }
         }
@@ -533,7 +533,7 @@ if ( ! class_exists( 'SPBWC_Saved_Designs' ) ) {
 
         /** Dispatch the Load / Delete POST actions. */
         protected static function handle_post_action() {
-            $action    = sanitize_text_field( wp_unslash( $_POST['spbwc_saved_action'] ) );
+            $action    = isset( $_POST['spbwc_saved_action'] ) ? sanitize_text_field( wp_unslash( $_POST['spbwc_saved_action'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified on the next lines before $action is used.
             $design_id = isset( $_POST['design_id'] ) ? absint( wp_unslash( $_POST['design_id'] ) ) : 0;
             $nonce     = isset( $_POST['spbwc_saved_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['spbwc_saved_nonce'] ) ) : '';
             if ( ! $design_id || ! $nonce || ! wp_verify_nonce( $nonce, 'spbwc_saved_' . $design_id ) ) {

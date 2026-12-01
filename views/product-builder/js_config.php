@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- template is included from inside a method/function, so these are local variables, not globals (several are passed in by the caller).
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly 
 
 // Only accept cart edit keys when the edit nonce is valid.
@@ -42,7 +43,7 @@ if ( isset( $_GET['spbwc_view_folder'], $_GET['_wpnonce'] ) ) {
         if (
             '' !== $spbwc_view_candidate
             && $spbwc_view_candidate === basename( $spbwc_view_candidate )
-            && is_dir( SPBWC_PB_CUSTOMER_DIR . '/' . $spbwc_view_candidate )
+            && is_dir( SPBWC_PB_CUSTOMER_DIR . '/' . $spbwc_view_candidate ) // nosemgrep: php.lang.security.injection.tainted-filename.tainted-filename -- sanitize_file_name() + single path segment, nonce + capability checked.
         ) {
             // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Local template variable.
             $spbwc_view_folder = $spbwc_view_candidate;

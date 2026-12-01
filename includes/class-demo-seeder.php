@@ -586,7 +586,7 @@ if ( ! class_exists( 'SPBWC_Demo_Seeder' ) ) {
 			global $wpdb; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Core global.
 			$table = $wpdb->prefix . 'storelly_product_builder_options';
 			$rows  = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-				$wpdb->prepare( "SELECT product_ids FROM {$table} WHERE template_slug LIKE %s", self::SLUG_PREFIX . '%' ),
+				$wpdb->prepare( 'SELECT product_ids FROM %i WHERE template_slug LIKE %s', $table, self::SLUG_PREFIX . '%' ),
 				ARRAY_A
 			);
 			$by_row = array();
@@ -632,7 +632,7 @@ if ( ! class_exists( 'SPBWC_Demo_Seeder' ) ) {
 
 			// Sweep every demo_sample_ option row (linked above + any orphaned one).
 			$slug_rows = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-				$wpdb->prepare( "SELECT id FROM {$table} WHERE template_slug LIKE %s", self::SLUG_PREFIX . '%' )
+				$wpdb->prepare( 'SELECT id FROM %i WHERE template_slug LIKE %s', $table, self::SLUG_PREFIX . '%' )
 			);
 			$all_opt = array_values( array_unique( array_merge( array_keys( $opt_ids ), array_map( 'intval', (array) $slug_rows ) ) ) );
 			foreach ( $all_opt as $oid ) {

@@ -122,9 +122,10 @@ if (!class_exists('SPBWC_Product_Exporter')) {
             $options_row = null;
             foreach ($tables_to_check as $table_name) {
                 // Check if table exists first
-                if ($wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $table_name)) === $table_name) {
-                    $row = $wpdb->get_row($wpdb->prepare(
-                        "SELECT * FROM {$table_name} WHERE product_ids LIKE %s LIMIT 1",
+                if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table_name)) === $table_name) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- one-off export: probes legacy option tables that may not exist.
+                    $row = $wpdb->get_row($wpdb->prepare( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- one-off export read, not cacheable.
+                        'SELECT * FROM %i WHERE product_ids LIKE %s LIMIT 1',
+                        $table_name,
                         '%' . $wpdb->esc_like('"' . $product_id . '"') . '%'
                     ), ARRAY_A);
                     

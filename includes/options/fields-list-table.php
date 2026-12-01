@@ -160,17 +160,23 @@ class SPBWC_Storelly_Options_List_Table extends WP_List_Table
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only display filter, no state mutation.
         $search = isset($_REQUEST['s']) ? sanitize_text_field(wp_unslash($_REQUEST['s'])) : '';
 
-        $where = 'WHERE 1 = 1';
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Admin-only grouped count over the plugin's own table.
         if ($search) {
-            $where .= $wpdb->prepare(' AND title LIKE %s', '%' . $wpdb->esc_like($search) . '%');
+            $rows = $wpdb->get_results(
+                $wpdb->prepare(
+                    'SELECT published, COUNT(*) AS cnt FROM %i WHERE title LIKE %s GROUP BY published',
+                    $table_name,
+                    '%' . $wpdb->esc_like($search) . '%'
+                ),
+                ARRAY_A
+            );
+        } else {
+            $rows = $wpdb->get_results(
+                $wpdb->prepare('SELECT published, COUNT(*) AS cnt FROM %i GROUP BY published', $table_name),
+                ARRAY_A
+            );
         }
-
-        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Admin-only grouped count query; $table_name is prefix-only, $where built with $wpdb->prepare().
-        $rows = $wpdb->get_results(
-            "SELECT published, COUNT(*) AS cnt FROM {$table_name} {$where} GROUP BY published",
-            ARRAY_A
-        );
-        // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
+        // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
         $counts = array('all' => 0, 'published' => 0, 'draft' => 0);
         if (is_array($rows)) {

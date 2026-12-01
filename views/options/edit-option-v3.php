@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- template is included from inside a method/function, so these are local variables, not globals (several are passed in by the caller).
 /**
  * Pricing Option Editor v3 — modern shell.
  *
@@ -49,7 +50,7 @@ if ( defined( 'SPBWC_PB_VISUAL_BUILDER_SLUG' ) && class_exists( 'SPBWC_Visual_Bu
     <div ng-controller="optionCtrl">
 
         <nav class="spbwc-vb__backbar" aria-label="<?php esc_attr_e( 'Breadcrumb', 'storelly-product-builder-for-woocommerce' ); ?>">
-            <a href="<?php echo esc_url( $link ); ?>">
+            <a href="<?php echo esc_url( $link ); /* nosemgrep: echoed-request -- escaped with esc_url() */ ?>">
                 <span class="dashicons dashicons-arrow-left-alt" aria-hidden="true"></span>
                 <?php esc_html_e( 'Pricing Options', 'storelly-product-builder-for-woocommerce' ); ?>
             </a>
@@ -382,7 +383,7 @@ if ( defined( 'SPBWC_PB_VISUAL_BUILDER_SLUG' ) && class_exists( 'SPBWC_Visual_Bu
                     <span class="dashicons dashicons-info-outline" aria-hidden="true"></span>
                     <?php esc_html_e( 'Saving updates the same option Visual Builder uses for views & images.', 'storelly-product-builder-for-woocommerce' ); ?>
                 </span>
-                <a class="spbwc-cta-btn spbwc-cta-btn--ghost" href="<?php echo esc_url( $link ); ?>">
+                <a class="spbwc-cta-btn spbwc-cta-btn--ghost" href="<?php echo esc_url( $link ); /* nosemgrep: echoed-request -- escaped with esc_url() */ ?>">
                     <?php esc_html_e( 'Cancel', 'storelly-product-builder-for-woocommerce' ); ?>
                 </a>
                 <button type="button" ng-click="vbSaveWithValidation && vbSaveWithValidation() || getJsonFields()" class="spbwc-cta-btn spbwc-cta-btn--solid">

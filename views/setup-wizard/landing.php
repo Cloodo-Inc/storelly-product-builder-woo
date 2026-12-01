@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- template is included from inside a method/function, so these are local variables, not globals (several are passed in by the caller).
 /**
  * Setup Wizard › landing.
  *
@@ -181,7 +182,7 @@ $spbwc_status_pill = static function ( $done ) {
 			<p>
 				<?php esc_html_e( 'Sample custom order is ready.', 'storelly-product-builder-for-woocommerce' ); ?>
 				<?php if ( $spbwc_co_sample_view && class_exists( 'SPBWC_Custom_Order_Detail' ) ) : ?>
-					<a href="<?php echo esc_url( SPBWC_Custom_Order_Detail::url( $spbwc_co_sample_view ) ); ?>"><?php esc_html_e( 'Open it in the Custom Order workspace →', 'storelly-product-builder-for-woocommerce' ); ?></a>
+					<a href="<?php echo esc_url( SPBWC_Custom_Order_Detail::url( $spbwc_co_sample_view ) ); /* nosemgrep: echoed-request -- escaped with esc_url() */ ?>"><?php esc_html_e( 'Open it in the Custom Order workspace →', 'storelly-product-builder-for-woocommerce' ); ?></a>
 				<?php endif; ?>
 			</p>
 		</div>

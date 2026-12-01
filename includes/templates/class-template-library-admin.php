@@ -181,7 +181,7 @@ if ( ! class_exists( 'SPBWC_Template_Library_Admin' ) ) {
 			global $wpdb; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Core global.
 			$table = $wpdb->prefix . 'storelly_product_builder_options';
 
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Trusted table name, schema check.
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one-off schema migration check.
 			$exists = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) );
 			if ( $exists !== $table ) {
 				// Table doesn't exist yet — install will create it via dbDelta with new columns.
@@ -189,19 +189,19 @@ if ( ! class_exists( 'SPBWC_Template_Library_Admin' ) ) {
 				return;
 			}
 
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Trusted table name.
-			$columns = $wpdb->get_col( "SHOW COLUMNS FROM `{$table}`", 0 );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one-off schema migration check.
+			$columns = $wpdb->get_col( $wpdb->prepare( 'SHOW COLUMNS FROM %i', $table ), 0 );
 			if ( ! is_array( $columns ) ) {
 				return;
 			}
 
 			if ( ! in_array( 'template_slug', $columns, true ) ) {
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- DDL migration, trusted table name.
-				$wpdb->query( "ALTER TABLE `{$table}` ADD COLUMN template_slug VARCHAR(100) NULL" );
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- one-off DDL migration of the plugin's own table.
+				$wpdb->query( $wpdb->prepare( 'ALTER TABLE %i ADD COLUMN template_slug VARCHAR(100) NULL', $table ) );
 			}
 			if ( ! in_array( 'template_version', $columns, true ) ) {
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- DDL migration, trusted table name.
-				$wpdb->query( "ALTER TABLE `{$table}` ADD COLUMN template_version VARCHAR(20) NULL" );
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- one-off DDL migration of the plugin's own table.
+				$wpdb->query( $wpdb->prepare( 'ALTER TABLE %i ADD COLUMN template_version VARCHAR(20) NULL', $table ) );
 			}
 
 			update_option( self::MIGRATION_OPTION, 1, false );

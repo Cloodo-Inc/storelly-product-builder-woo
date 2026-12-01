@@ -543,6 +543,8 @@ if (!class_exists('STORELLY_FRONTEND_OPTIONS')) {
                     $add_to_cart_nonce = isset( $_POST['spbwc_add_to_cart_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['spbwc_add_to_cart_nonce'] ) ) : '';
                     $add_to_cart_valid = ( $add_to_cart_nonce && wp_verify_nonce( $add_to_cart_nonce, 'spbwc_add_to_cart_action' ) );
 
+                    $pcpb_field_sanitized = isset( $_POST['pcpb-field'] ) ? map_deep( wp_unslash( $_POST['pcpb-field'] ), 'sanitize_text_field' ) : array();
+
                     if ( isset( $_POST['pcpb-field'] ) && $add_to_cart_valid ) {
                         $form_values = $pcpb_field_sanitized;
                     } elseif ( isset( $_GET['pcpb_cart_item_key'], $_GET['_wpnonce'] ) ) {
@@ -876,7 +878,9 @@ if (!class_exists('STORELLY_FRONTEND_OPTIONS')) {
                     $_fields[$key]['value_name'] = $option['name'];
                     if (is_array($val)) {
                         if ($has_subattr) {
-                            $_fields[$key]['value_name'] .= ' - ' . $option['sub_attributes'][$val['sub_value']]['name'];
+                            if (isset($val['sub_value'], $option['sub_attributes'][$val['sub_value']]['name'])) {
+                                $_fields[$key]['value_name'] .= ' - ' . $option['sub_attributes'][$val['sub_value']]['name'];
+                            }
                         } else {
                             $_fields[$key]['value_name'] = '';
                             foreach ($val as $k => $v) {
@@ -1210,7 +1214,7 @@ if (!class_exists('STORELLY_FRONTEND_OPTIONS')) {
                 }
                 $item->add_meta_data('_pcpb_option_price', $values['pcpb_meta']['option_price']);
                 $item->add_meta_data('_pcpb_field', $values['pcpb_meta']['field']);
-                $item->add_meta_data('_pcpb_folder', $values['pcpb_meta']['pcpb']);
+                $item->add_meta_data('_pcpb_folder', isset($values['pcpb_meta']['pcpb']) ? $values['pcpb_meta']['pcpb'] : null);
                 $item->add_meta_data('_pcpb_options', wp_slash($values['pcpb_meta']['options']));
                 $item->add_meta_data('_pcpb_original_price', $values['pcpb_meta']['original_price']);
             }
