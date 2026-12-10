@@ -1,7 +1,7 @@
-=== Storelly Product Builder for WooCommerce ===
+=== Storelly Product Builder – Product Options, Addons & Price Calculator for WooCommerce ===
 Contributors: storelly
 Donate link: https://storelly.com/
-Tags: product options, woocommerce, price calculator, b2b, request a quote
+Tags: product options, product addons, price calculator, request a quote, product configurator
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
@@ -10,22 +10,28 @@ Stable tag: 1.9.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-WooCommerce product options, price calculator & visual product builder with live preview. Plus B2B quotes, wholesale pricing & net terms — free.
+Product options and addons, a live price calculator, a visual product builder and B2B quotes for WooCommerce. Free, with no product limit.
 
 == Description ==
 
 **Add product options, a live price calculator, and a visual product builder to any WooCommerce product — no code, no product limits.**
 
-Storelly turns ordinary WooCommerce products into configurable products your customers can personalize, price, and order in one flow. It bundles a **product options & price calculator engine**, a **visual product builder** with live preview, and a complete **B2B quote & wholesale workflow** into a single plugin — replacing the three or four add-on plugins most stores stack and fight with. Everything runs entirely on your own server, free, with **no product caps and no trial timers**.
+**[Try the live demo — no sign-up](https://demo.storelly.com/product-builder/?utm_source=wporg&utm_medium=listing&utm_campaign=storelly-product-builder-for-woocommerce&utm_content=top)** · [Docs](https://storelly.com/product-builder?utm_source=wporg&utm_medium=listing&utm_campaign=storelly-product-builder-for-woocommerce&utm_content=top-docs)
 
-See it in action — two real configurators built with Storelly:
+The demo is a real WooCommerce shop (Maple & Oak Studio). Open [Premium Business Cards](https://demo.storelly.com/product/premium-business-cards/?utm_source=wporg&utm_medium=listing&utm_campaign=storelly-product-builder-for-woocommerce&utm_content=top-product), pick a finish and a quantity, and watch the total change.
 
 https://www.youtube.com/watch?v=ggXfb793ET4
 
-https://www.youtube.com/watch?v=DMGDfQzYcfU
+Storelly turns ordinary WooCommerce products into configurable products your customers can personalize, price, and order in one flow. It bundles a **product options & price calculator engine**, a **visual product builder** with live preview, and a complete **B2B quote & wholesale workflow** into a single plugin — replacing the three or four add-on plugins most stores stack and fight with. Everything runs entirely on your own server, free, with **no product caps and no trial timers**.
 
-**Try the live demos:**
-[Bag customizer — live demo](https://demo.storelly.com/?product=bag-customizable-2) | [Product builder — explore all examples](https://storelly.com/product-builder)
+
+= ⚡ In 60 seconds =
+
+* **Shoppers configure, the price updates live** — swatches, sub-options and surcharges on a normal WooCommerce product page.
+* **You build option groups without code** — or start from 26 ready templates (business cards, invitations, banners and more).
+* **Request a quote, reply with a price** — accepted quotes become normal WooCommerce orders.
+* **B2B built in** — company accounts, tier discounts, minimum orders and net terms.
+* **Free and unlimited** — every feature that runs on your server, on every product.
 
 = 🎯 Why store owners choose Storelly =
 
@@ -80,7 +86,23 @@ Storelly ships with translations for **15 languages** out of the box and follows
 
 WooCommerce (required), block themes and classic themes, Elementor, WPML/Polylang-style translation workflows, and standard WooCommerce emails, taxes, and payment gateways. Your cart and checkout stay 100% native WooCommerce.
 
+= Perfect for selling =
+
+Business cards, flyers, posters and stickers · printed t-shirts and tote bags · signs, banners and trade-show displays · made-to-order furniture, bikes and other build-your-own products · any product with options that change the price.
+
+= How it works =
+
+1. Install the plugin and open **Storelly Builder › Pricing Options**.
+2. Start from one of 26 templates or add your own option group: swatches, dropdowns, text, uploads, quantity breaks.
+3. Assign it to products or categories. Shoppers pick options, see the total change and add to cart, or ask for a quote.
+
 == Frequently Asked Questions ==
+
+= How do I add product options with a live price to WooCommerce? =
+Install Storelly Product Builder, create an option group under Storelly Builder › Pricing Options (or apply one of the 26 templates), and assign it to a product. Each choice can add a fixed amount, a percentage or a per-unit price, and the total on the product page updates as the shopper clicks.
+
+= Can I offer quantity discounts on WooCommerce products? =
+Yes. Quantity breaks are part of each option group: set price steps (for example −5 % from 100 units, −15 % from 500) and the shopper sees the discount on the quantity buttons before adding to cart.
 
 = Is the free version really unlimited? =
 
@@ -224,16 +246,16 @@ This plugin includes or depends on the following open-source libraries, bundled 
 
 == Screenshots ==
 
-1. The visual product builder — customers personalize products with live preview before adding to cart
-2. Live customizer — colors, materials and options update the price instantly
-3. What your customers see — options with live price updates on a standard WooCommerce product page
-4. Swatch-rich product configuration with a live order summary
-5. The pricing engine — option fields with quantity breaks and bulk pricing, no code
-6. Build option groups with image swatches in the admin option builder
-7. Manage every product-builder product from one screen
-8. Revenue-focused overview dashboard — see what your options earn
-9. The template library — industry presets with one-click import (free and premium)
-10. B2B / wholesale — company accounts with tier pricing, credit limit and payment terms
+1. Shoppers pick options and the total updates as they click. One click applies the most-picked combination.
+2. Dropdowns, image swatches and buttons, each with its own surcharge.
+3. Quantity quick picks with price breaks, and a summary of every choice.
+4. Swatches with sub-options: choose a fabric, then the print.
+5. The customizer: build the product part by part with an order summary and a live price.
+6. Works for any product, from business cards to a made-to-order bike.
+7. Create, publish and assign pricing option groups from one screen.
+8. Start from 26 ready templates for business cards, invitations, banners and more.
+9. B2B tiers: discounts, minimum orders and payment terms per company.
+10. Request a quote: shoppers ask for a price, you reply from WooCommerce.
 
 == Changelog ==
 
